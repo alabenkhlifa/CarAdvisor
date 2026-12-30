@@ -19,9 +19,10 @@ import { ChatRequestDto } from './dto/chat-request.dto';
 import { buildSystemPrompt } from './prompts/system-prompt';
 import { Market } from '../../entities/market.entity';
 import { Vehicle } from '../../entities/vehicle.entity';
+import { CHAT_THROTTLE } from '../../config/throttle.config';
 
 @Controller('api/chat')
-@Throttle({ chat: { limit: 10, ttl: 60_000 } })
+@Throttle({ default: CHAT_THROTTLE })
 export class ChatController {
   constructor(
     private readonly chatService: ChatService,
