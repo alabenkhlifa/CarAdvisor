@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { Repository, In, SelectQueryBuilder } from 'typeorm';
 import { Vehicle } from '../../entities/vehicle.entity';
 import { Market } from '../../entities/market.entity';
 import {
@@ -12,6 +12,8 @@ import {
   paginate,
 } from '../../common/dto/pagination.dto';
 
+type VehicleFilters = Omit<SearchVehiclesDto, 'page' | 'limit'>;
+
 @Injectable()
 export class VehiclesService {
   constructor(
@@ -22,6 +24,43 @@ export class VehiclesService {
   ) {}
 
   async search(query: SearchVehiclesDto): Promise<PaginatedResponse<Vehicle>> {
+    const qb = await this.buildSearch(query);
+
+    const skip = (query.page - 1) * query.limit;
+    qb.skip(skip).take(query.limit);
+
+    const [data, total] = await qb.getManyAndCount();
+    return paginate(data, total, query.page, query.limit);
+  }
+
+  /** Every matching car, with only the fields that ScoringService reads. */
+  async findAllMatching(query: VehicleFilters): Promise<Vehicle[]> {
+    const qb = await this.buildSearch(query);
+    return qb
+      .select([
+        'v.id',
+        'v.price',
+        'v.year',
+        'v.fuelType',
+        'v.transmission',
+        'model.id',
+        'model.bodyType',
+      ])
+      .getMany();
+  }
+
+  async findInOrder(ids: number[]): Promise<Vehicle[]> {
+    const vehicles = await this.vehicleRepo.find({
+      where: { id: In(ids) },
+      relations: ['model', 'model.brand', 'market'],
+    });
+    const byId = new Map(vehicles.map((v) => [v.id, v]));
+    return ids.flatMap((id) => byId.get(id) ?? []);
+  }
+
+  private async buildSearch(
+    query: VehicleFilters,
+  ): Promise<SelectQueryBuilder<Vehicle>> {
     const market = await this.marketRepo.findOne({
       where: { code: query.market },
     });
@@ -79,20 +118,18 @@ export class VehiclesService {
         qb.orderBy('v.price', 'DESC');
         break;
       case VehicleSortOption.YEAR_ASC:
-        qb.orderBy('v.year', 'ASC');
+        qb.orderBy('v.year', 'ASC', 'NULLS LAST');
         break;
       case VehicleSortOption.YEAR_DESC:
-        qb.orderBy('v.year', 'DESC');
+        qb.orderBy('v.year', 'DESC', 'NULLS LAST');
         break;
       default:
         qb.orderBy('v.price', 'ASC');
     }
+    // Keeps cars with the same price or year in place from page to page
+    qb.addOrderBy('v.id', 'ASC');
 
-    const skip = (query.page - 1) * query.limit;
-    qb.skip(skip).take(query.limit);
-
-    const [data, total] = await qb.getManyAndCount();
-    return paginate(data, total, query.page, query.limit);
+    return qb;
   }
 
   async findById(id: number): Promise<Vehicle> {
