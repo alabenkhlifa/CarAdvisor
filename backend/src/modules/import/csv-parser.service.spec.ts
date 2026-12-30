@@ -35,7 +35,9 @@ describe('CsvParserService', () => {
       ['Automatique', 'automatic'],
       ['Automatic', 'automatic'],
       ['Manual', 'manual'],
-      ['', 'manual'],
+      ['Manuelle', 'manual'],
+      ['6 Manuelle', 'manual'],
+      ['', null],
     ])('%s -> %s', (input, expected) => {
       expect(parsePrivate('normalizeTransmission', input)).toBe(expected);
     });
@@ -146,6 +148,23 @@ describe('CsvParserService', () => {
     });
   });
 
+  describe('parseFile tn_used', () => {
+    it('leaves out cars not checked for over a month, which may be sold', () => {
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-tn-used-')), 'tn_used.csv');
+      const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+      fs.writeFileSync(
+        file,
+        [
+          'id,brand,model,price_tnd,scraped_at',
+          `1,Audi,Q3,120000,${daysAgo(29)}`,
+          `2,Audi,Q3,120000,${daysAgo(31)}`,
+        ].join('\n'),
+      );
+
+      expect(service.parseFile(file, 'tn_used').map((r) => r.sourceId)).toEqual(['tn-used-1']);
+    });
+  });
+
   describe('getMarketFiles', () => {
     it('returns DE file for de market', () => {
       const files = service.getMarketFiles('/data', 'de');
@@ -163,6 +182,39 @@ describe('CsvParserService', () => {
   });
 
   describe('parseFile tn_9annas', () => {
+    it('leaves an unknown gearbox out, except for electric cars, which are all automatic', () => {
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-')), '9annas.csv');
+      fs.writeFileSync(
+        file,
+        [
+          'id,brand,model,price_tnd,fuel_type,transmission',
+          '1,Kia,Rio,40000,Essence,',
+          '2,Audi,E-tron,170000,,',
+          '3,Kia,Rio,40000,Essence,Manuelle',
+        ].join('\n'),
+      );
+
+      const rows = service.parseFile(file, 'tn_9annas');
+
+      expect(rows.map((r) => r.transmission)).toEqual([null, 'automatic', 'manual']);
+    });
+
+    it('skips the dealer photo link that 9annas refuses to show', () => {
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-')), '9annas.csv');
+      fs.writeFileSync(
+        file,
+        [
+          'id,brand,model,price_tnd,thumbnail,images',
+          '1,Kia,Rio,40000,https://thumb/1,https://api.9annas.tn/img?id=1; https://photo/1',
+          '2,Kia,Rio,40000,https://thumb/2,https://api.9annas.tn/img?id=2',
+        ].join('\n'),
+      );
+
+      const rows = service.parseFile(file, 'tn_9annas');
+
+      expect(rows.map((r) => r.imageUrl)).toEqual(['https://photo/1', 'https://thumb/2']);
+    });
+
     it('reads when the ad was posted', () => {
       const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-')), '9annas.csv');
       fs.writeFileSync(

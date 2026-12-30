@@ -18,7 +18,8 @@ export interface NormalizedCarRow {
   mileageKm: number | null;
   /** null when the file doesn't say */
   fuelType: string | null;
-  transmission: string;
+  /** null when the file doesn't say */
+  transmission: string | null;
   engineSize: string | null;
   horsepower: number | null;
   cvFiscal: number | null;
@@ -33,6 +34,11 @@ export interface NormalizedCarRow {
 }
 
 export type CsvFormat = 'de' | 'tn_used' | 'tn_new' | 'tn_9annas';
+
+// automobile.tn has blocked the used cars scraper since May 2026, so its list can be long out of date
+const MAX_TN_USED_AGE_DAYS = 30;
+// First photo of every dealer ad; the server refuses to show it
+const DEALER_PHOTO = 'https://api.9annas.tn/';
 
 @Injectable()
 export class CsvParserService {
@@ -106,6 +112,7 @@ export class CsvParserService {
   private normalizeTnUsed(row: Record<string, string>): NormalizedCarRow | null {
     const price = parseFloat(row.price_tnd);
     if (!price || !row.brand) return null;
+    if (this.daysSince(row.scraped_at) > MAX_TN_USED_AGE_DAYS) return null;
 
     // Clean the brand name (e.g., "GWM" stays, "Mercedes-Benz" stays)
     const brand = row.brand;
@@ -186,8 +193,12 @@ export class CsvParserService {
     const mileageKm = row.mileage_km ? parseInt(row.mileage_km, 10) : null;
     const year = row.year ? parseInt(row.year, 10) : null;
     // Dealer-feed cars have exact but real prices; only seller-typed ones need the check.
-    const isDealerFeed = row.images?.startsWith('https://api.9annas.tn/');
+    const isDealerFeed = row.images?.startsWith(DEALER_PHOTO);
     if (!isDealerFeed && isFakePrice(price, mileageKm, year)) return null;
+
+    const fuelType =
+      this.normalizeFuelType(row.fuel_type) ??
+      (isElectricOnly(row.brand, row.model || '') ? 'electric' : null);
 
     return {
       sourceId: `tn-9annas-${row.id}`,
@@ -199,10 +210,9 @@ export class CsvParserService {
       condition: 'used',
       price,
       mileageKm,
-      fuelType:
-        this.normalizeFuelType(row.fuel_type) ??
-        (isElectricOnly(row.brand, row.model || '') ? 'electric' : null),
-      transmission: this.normalizeTransmission(row.transmission),
+      fuelType,
+      transmission:
+        this.normalizeTransmission(row.transmission) ?? (fuelType === 'electric' ? 'automatic' : null),
       engineSize: row.cylindree || null,
       // 9annas.tn only provides cv_fiscal (tax HP), NOT real horsepower.
       horsepower: null,
@@ -225,6 +235,11 @@ export class CsvParserService {
     return `https://9annas.tn/details/${locationSlug}/auto-moto-1/${titleSlug}-${row.id}`;
   }
 
+  /** NaN, which is over no limit, when the date is missing */
+  private daysSince(date: string | undefined): number {
+    return (Date.now() - new Date(date ?? '').getTime()) / 86_400_000;
+  }
+
   private parseDate(raw: string | undefined): Date | null {
     const date = new Date(raw ?? '');
     return Number.isNaN(date.getTime()) ? null : date;
@@ -242,9 +257,8 @@ export class CsvParserService {
   }
 
   private firstImage(raw: string | undefined): string | null {
-    if (!raw) return null;
-    const first = raw.split(';')[0]?.trim();
-    return first || null;
+    const photos = (raw ?? '').split(';').map((photo) => photo.trim());
+    return photos.find((photo) => photo && !photo.startsWith(DEALER_PHOTO)) ?? null;
   }
 
   private normalizeFuelType(raw: string | undefined): string | null {
@@ -260,11 +274,11 @@ export class CsvParserService {
     return null;
   }
 
-  private normalizeTransmission(raw: string | undefined): string {
-    if (!raw) return 'manual';
-    const lower = raw.toLowerCase().trim();
-    if (lower.includes('auto') || lower === 'automatique') return 'automatic';
-    return 'manual';
+  private normalizeTransmission(raw: string | undefined): string | null {
+    const lower = (raw ?? '').toLowerCase();
+    if (lower.includes('auto')) return 'automatic';
+    if (lower.includes('manu')) return 'manual';
+    return null;
   }
 
   private normalizeBodyType(raw: string | undefined): BodyType | null {

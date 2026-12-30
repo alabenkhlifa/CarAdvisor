@@ -7,7 +7,7 @@ export function fuelLabel(t: TFunction, fuel: string | null): string {
   return t(`fuelTypes.${fuel.toLowerCase()}`, { defaultValue: fuel });
 }
 
-export function transmissionLabel(t: TFunction, transmission: string): string {
+export function transmissionLabel(t: TFunction, transmission: string | null): string {
   if (!transmission) return '--';
   const capitalized = transmission.charAt(0).toUpperCase() + transmission.slice(1).toLowerCase();
   return t(`home.transmission${capitalized}`, { defaultValue: transmission });

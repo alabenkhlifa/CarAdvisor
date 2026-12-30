@@ -110,7 +110,7 @@ export class ScoringService {
     if (!preferences.transmission) {
       return 80;
     }
-    return vehicle.transmission.toLowerCase() ===
+    return vehicle.transmission?.toLowerCase() ===
       preferences.transmission.toLowerCase()
       ? 100
       : 0;

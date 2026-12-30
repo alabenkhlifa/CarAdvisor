@@ -21,7 +21,8 @@ export interface Vehicle {
   mileageKm: number | null;
   /** null when the ad doesn't say */
   fuelType: string | null;
-  transmission: string;
+  /** null when the ad doesn't say */
+  transmission: string | null;
   engineSize: string | null;
   horsepower: number | null;
   cvFiscal: number | null;

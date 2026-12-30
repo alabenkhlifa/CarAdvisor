@@ -61,8 +61,9 @@ export class Vehicle {
   @Column({ type: 'varchar', nullable: true })
   fuelType!: string | null;
 
-  @Column({ type: 'varchar' })
-  transmission!: string;
+  /** null when the ad doesn't say */
+  @Column({ type: 'varchar', nullable: true })
+  transmission!: string | null;
 
   @Column({ type: 'varchar', nullable: true })
   engineSize!: string | null;
