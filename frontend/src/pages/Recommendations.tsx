@@ -14,6 +14,7 @@ import ChatPanel from '../components/chat/ChatPanel';
 import { getBrands, getModels } from '../services/brands.api';
 import { usePreferences, type Preferences } from '../store/usePreferences';
 import { CHAT_ENABLED } from '../config/features';
+import { appliedBodyTypes } from '../config/bodyTypes';
 import type { Brand, Model } from '@shared/types';
 
 const sortOptions = [
@@ -88,7 +89,7 @@ export default function Recommendations() {
       condition: prefs.condition === 'both' ? undefined : (prefs.condition ?? undefined),
       minPrice,
       maxPrice,
-      bodyType: prefs.bodyTypes,
+      bodyType: appliedBodyTypes(market, prefs.bodyTypes),
       fuelType: prefs.fuelType ?? undefined,
       transmission: prefs.transmission ?? undefined,
     }).then((data) => {
@@ -108,7 +109,7 @@ export default function Recommendations() {
       condition: prefs.condition === 'both' ? undefined : (prefs.condition ?? undefined),
       minPrice,
       maxPrice,
-      bodyType: prefs.bodyTypes,
+      bodyType: appliedBodyTypes(market, prefs.bodyTypes),
       fuelType: prefs.fuelType ?? undefined,
       transmission: prefs.transmission ?? undefined,
     }).then((data) => {

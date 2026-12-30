@@ -3,6 +3,7 @@ import { recommendVehicles } from '../services/vehicles.api';
 import { usePreferences, type Preferences } from '../store/usePreferences';
 import { useMarket } from '../store/useMarket';
 import { errorKey } from '../lib/errorKey';
+import { appliedBodyTypes } from '../config/bodyTypes';
 import type { Vehicle } from '@shared/types';
 
 export function useRecommendations(
@@ -43,6 +44,7 @@ export function useRecommendations(
       try {
         const prefs: Preferences = JSON.parse(prefsKey);
         const [minPrice, maxPrice] = prefs.budgets[market] ?? [];
+        const bodyTypes = appliedBodyTypes(market, prefs.bodyTypes);
         const result = await recommendVehicles({
           market,
           minPrice,
@@ -51,7 +53,7 @@ export function useRecommendations(
             prefs.condition === 'both'
               ? undefined
               : (prefs.condition ?? undefined),
-          bodyType: prefs.bodyTypes.length ? prefs.bodyTypes : undefined,
+          bodyType: bodyTypes.length ? bodyTypes : undefined,
           fuelType: prefs.fuelType ?? undefined,
           transmission: prefs.transmission ?? undefined,
           brandId,

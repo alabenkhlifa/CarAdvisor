@@ -6,8 +6,8 @@ import { usePreferences } from '../store/usePreferences';
 import type { BodyType } from '@shared/types';
 import RangeSlider from '../components/ui/RangeSlider';
 import Button from '../components/ui/Button';
+import { offeredBodyTypes } from '../config/bodyTypes';
 
-const bodyTypes: BodyType[] = ['sedan', 'suv', 'hatchback', 'minivan', 'coupe', 'wagon'];
 const fuelTypes = ['petrol', 'diesel', 'hybrid', 'electric'] as const;
 const conditions = ['new', 'used', 'both'] as const;
 const transmissions = ['manual', 'automatic', 'any'] as const;
@@ -149,7 +149,7 @@ export default function Home() {
             {t('home.bodyType')}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {bodyTypes.map((bt) => {
+            {offeredBodyTypes(market).map((bt) => {
               const isSelected = selectedBodyTypes.includes(bt);
               return (
                 <button

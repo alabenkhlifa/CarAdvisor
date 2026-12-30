@@ -105,3 +105,24 @@ describe('Home body types', () => {
     expect(chip('suv').className).not.toContain('bg-peach');
   });
 });
+
+describe('Home pickup', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  const pickup = () => screen.queryByRole('button', { name: 'bodyTypes.pickup' });
+
+  it('is offered in Tunisia only, and remembered there', () => {
+    openHome('tn');
+    fireEvent.click(pickup()!);
+    submit();
+
+    openHome('de');
+    expect(pickup()).toBeNull();
+    submit();
+
+    openHome('tn');
+    expect(pickup()!.className).toContain('bg-peach');
+  });
+});

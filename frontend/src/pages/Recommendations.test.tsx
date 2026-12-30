@@ -84,6 +84,18 @@ describe('Recommendations filters', () => {
     expect(vi.mocked(getBrands).mock.calls.slice(-1)[0][1]?.bodyType).toEqual(['suv', 'sedan']);
   });
 
+  it('ignores a body type the market does not offer', async () => {
+    localStorage.setItem('ca_market', 'de');
+    localStorage.setItem('ca_preferences', JSON.stringify({ bodyTypes: ['pickup'] }));
+
+    openApp('/recommendations?brand=2');
+    await screen.findByText('Audi Q3');
+
+    expect(lastRequest().bodyType).toBeUndefined();
+    expect(vi.mocked(getBrands).mock.calls.slice(-1)[0][1]?.bodyType).toEqual([]);
+    expect(vi.mocked(getModels).mock.calls.slice(-1)[0][1]?.bodyType).toEqual([]);
+  });
+
   it('shows a plain message when there are too many requests', async () => {
     vi.mocked(recommendVehicles).mockRejectedValue(
       Object.assign(new Error('Request failed with status code 429'), { response: { status: 429 } }),
