@@ -2,8 +2,8 @@ import { useState, useCallback } from 'react';
 import type { BodyType } from '@shared/types';
 
 export interface Preferences {
-  budgetMin: number | null;
-  budgetMax: number | null;
+  /** [min, max] per market code, since each market has its own currency */
+  budgets: Record<string, [number, number]>;
   condition: 'new' | 'used' | 'both' | null;
   bodyType: BodyType | null;
   fuelType: string | null;
@@ -13,8 +13,7 @@ export interface Preferences {
 const STORAGE_KEY = 'ca_preferences';
 
 const defaultPreferences: Preferences = {
-  budgetMin: null,
-  budgetMax: null,
+  budgets: {},
   condition: null,
   bodyType: null,
   fuelType: null,

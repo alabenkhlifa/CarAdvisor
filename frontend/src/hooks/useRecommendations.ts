@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { recommendVehicles } from '../services/vehicles.api';
-import { usePreferences } from '../store/usePreferences';
+import { usePreferences, type Preferences } from '../store/usePreferences';
 import { useMarket } from '../store/useMarket';
 import type { Vehicle } from '@shared/types';
 
@@ -40,11 +40,12 @@ export function useRecommendations(
       setError(null);
 
       try {
-        const prefs = JSON.parse(prefsKey);
+        const prefs: Preferences = JSON.parse(prefsKey);
+        const [minPrice, maxPrice] = prefs.budgets[market] ?? [];
         const result = await recommendVehicles({
           market,
-          minPrice: prefs.budgetMin ?? undefined,
-          maxPrice: prefs.budgetMax ?? undefined,
+          minPrice,
+          maxPrice,
           condition:
             prefs.condition === 'both'
               ? undefined

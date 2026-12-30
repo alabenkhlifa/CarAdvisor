@@ -14,6 +14,9 @@ import { VehiclesModule } from './modules/vehicles/vehicles.module';
 import { BrandsModule } from './modules/brands/brands.module';
 import { ChatModule } from './modules/chat/chat.module';
 
+// Also switch CHAT_ENABLED in frontend/src/config/features.ts
+const CHAT_ENABLED: boolean = false;
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -50,7 +53,7 @@ import { ChatModule } from './modules/chat/chat.module';
     ImportModule,
     VehiclesModule,
     BrandsModule,
-    ChatModule,
+    ...(CHAT_ENABLED ? [ChatModule] : []),
   ],
   controllers: [AppController],
   providers: [

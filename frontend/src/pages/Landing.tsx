@@ -1,7 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useMarket } from '../store/useMarket';
+import { CHAT_ENABLED } from '../config/features';
+import Select from '../components/ui/Select';
 import { useLanguage, type Language } from '../store/useLanguage';
+
+const languageOptions = [
+  { value: 'en', label: '🇬🇧 English' },
+  { value: 'fr', label: '🇫🇷 Français' },
+  { value: 'de', label: '🇩🇪 Deutsch' },
+];
 
 const markets = [
   {
@@ -98,23 +106,20 @@ export default function Landing() {
 
       {/* Bottom section */}
       <div className="mt-12 flex flex-col items-center gap-4 relative z-10">
-        <select
+        <Select
+          label={t('common.language')}
+          options={languageOptions}
           value={language}
-          onChange={(e) => {
-            const next = e.target.value as Language;
-            setLanguage(next);
+          onChange={(next) => {
+            setLanguage(next as Language);
             i18n.changeLanguage(next);
           }}
-          className="text-sm text-warmgray bg-surface border border-warmgray-border rounded-xl px-4 py-2 font-body cursor-pointer focus:outline-none focus:border-terracotta transition-colors appearance-none pr-8"
-          style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6B6B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 10px center' }}
-        >
-          <option value="en">🇬🇧 English</option>
-          <option value="fr">🇫🇷 Français</option>
-          <option value="de">🇩🇪 Deutsch</option>
-        </select>
-        <p className="text-xs text-warmgray/60 font-body">
-          {t('landing.poweredBy')}
-        </p>
+        />
+        {CHAT_ENABLED && (
+          <p className="text-xs text-warmgray/60 font-body">
+            {t('landing.poweredBy')}
+          </p>
+        )}
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useVehicle } from '../hooks/useVehicle';
@@ -19,6 +20,7 @@ export default function CarDetail() {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
   const { vehicle, loading, error } = useVehicle(Number(id));
+  const [failedImage, setFailedImage] = useState<string | null>(null);
 
   if (loading) {
     return (
@@ -48,6 +50,7 @@ export default function CarDetail() {
   const modelName = vehicle.model?.name ?? '';
   const marketCode = vehicle.market?.code ?? 'tn';
   const gradient = gradients[vehicle.id % gradients.length];
+  const imageUrl = vehicle.imageUrl === failedImage ? null : vehicle.imageUrl;
 
   const featureKeys = vehicle.features
     ? Object.keys(vehicle.features).filter((k) => vehicle.features![k])
@@ -78,19 +81,17 @@ export default function CarDetail() {
 
       {/* Hero image */}
       <div
-        className={`relative w-full aspect-[16/10] rounded-2xl overflow-hidden ${vehicle.imageUrl ? 'bg-surface' : `bg-gradient-to-br ${gradient}`}`}
+        className={`relative w-full aspect-[16/10] rounded-2xl overflow-hidden ${imageUrl ? 'bg-surface' : `bg-gradient-to-br ${gradient}`}`}
       >
-        {vehicle.imageUrl ? (
+        {imageUrl ? (
           <img
-            src={vehicle.imageUrl}
+            src={imageUrl}
             alt={`${brandName} ${modelName}`}
             className="absolute inset-0 w-full h-full object-contain"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none';
-            }}
+            onError={() => setFailedImage(imageUrl)}
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div data-testid="car-placeholder" className="absolute inset-0 flex items-center justify-center">
             <svg
               className="w-24 h-24 text-charcoal/10"
               fill="currentColor"

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 const STORAGE_KEY = 'ca_market';
 
@@ -10,17 +10,31 @@ function readFromStorage(): string | null {
   }
 }
 
+// Shared by every useMarket() so the header and the open page stay in step
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function notify() {
+  listeners.forEach((listener) => listener());
+}
+
 export function useMarket() {
-  const [market, setMarketState] = useState<string | null>(readFromStorage);
+  const market = useSyncExternalStore(subscribe, readFromStorage);
 
   const setMarket = useCallback((value: string) => {
     localStorage.setItem(STORAGE_KEY, value);
-    setMarketState(value);
+    notify();
   }, []);
 
   const clearMarket = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
-    setMarketState(null);
+    notify();
   }, []);
 
   return { market, setMarket, clearMarket };

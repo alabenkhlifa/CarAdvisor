@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Badge from '../ui/Badge';
 import { CATEGORIES, categorizeFeature } from '../../lib/featureCategory';
+import { CHAT_ENABLED } from '../../config/features';
 import type { Vehicle } from '@shared/types';
 
 interface VehicleCardProps {
@@ -131,9 +132,11 @@ export default function VehicleCard({
 }: VehicleCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [failedImage, setFailedImage] = useState<string | null>(null);
 
   const marketCode = vehicle.market?.code ?? 'tn';
   const gradient = gradients[vehicle.id % gradients.length];
+  const imageUrl = vehicle.imageUrl === failedImage ? null : vehicle.imageUrl;
 
   const formattedPrice = useMemo(() => {
     const config = currencyMap[marketCode] ?? {
@@ -185,19 +188,17 @@ export default function VehicleCard({
       className="group bg-surface rounded-2xl shadow-warm transition-all duration-200 ease-out hover:shadow-warm-hover hover:-translate-y-1 overflow-hidden cursor-pointer h-full flex flex-col"
     >
       {/* Image */}
-      <div className={`relative aspect-[16/10] ${vehicle.imageUrl ? 'bg-surface' : `bg-gradient-to-br ${gradient}`}`}>
-        {vehicle.imageUrl ? (
+      <div className={`relative aspect-[16/10] ${imageUrl ? 'bg-surface' : `bg-gradient-to-br ${gradient}`}`}>
+        {imageUrl ? (
           <img
-            src={vehicle.imageUrl}
+            src={imageUrl}
             alt={`${brandName} ${modelName}`}
             className="absolute inset-0 w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
             loading="lazy"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none';
-            }}
+            onError={() => setFailedImage(imageUrl)}
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div data-testid="car-placeholder" className="absolute inset-0 flex items-center justify-center">
             <svg
               className="w-16 h-16 text-charcoal/10"
               fill="currentColor"
@@ -268,20 +269,22 @@ export default function VehicleCard({
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
           </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); onAiSelectToggle(vehicle.id); }}
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
-              isAiSelected
-                ? 'bg-terracotta text-white shadow-warm'
-                : 'bg-surface/80 text-warmgray hover:bg-surface hover:text-terracotta'
-            }`}
-            aria-label="Select for AI"
-            title="Ask AI about this car"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-            </svg>
-          </button>
+          {CHAT_ENABLED && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onAiSelectToggle(vehicle.id); }}
+              className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
+                isAiSelected
+                  ? 'bg-terracotta text-white shadow-warm'
+                  : 'bg-surface/80 text-warmgray hover:bg-surface hover:text-terracotta'
+              }`}
+              aria-label="Select for AI"
+              title="Ask AI about this car"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+              </svg>
+            </button>
+          )}
         </div>
       </div>
 

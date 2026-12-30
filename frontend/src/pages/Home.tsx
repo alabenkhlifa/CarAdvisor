@@ -50,10 +50,7 @@ export default function Home() {
   const config = marketConfig[market || 'tn'];
 
   // Local form state
-  const [budget, setBudget] = useState<[number, number]>([
-    preferences.budgetMin ?? config.min,
-    preferences.budgetMax ?? config.max,
-  ]);
+  const [budgets, setBudgets] = useState(preferences.budgets);
   const [condition, setCondition] = useState<'new' | 'used' | 'both'>(
     preferences.condition ?? 'both',
   );
@@ -71,10 +68,17 @@ export default function Home() {
     );
   }, []);
 
+  if (!market) return null;
+
+  const [savedMin, savedMax] = budgets[market] ?? [config.min, config.max];
+  const budget: [number, number] = [
+    Math.max(savedMin, config.min),
+    Math.min(savedMax, config.max),
+  ];
+
   const handleSubmit = () => {
     setPreferences({
-      budgetMin: budget[0],
-      budgetMax: budget[1],
+      budgets: { ...budgets, [market]: budget },
       condition,
       bodyType: selectedBodyTypes.length === 1 ? selectedBodyTypes[0] : null,
       fuelType,
@@ -82,8 +86,6 @@ export default function Home() {
     });
     navigate('/recommendations');
   };
-
-  if (!market) return null;
 
   return (
     <div className="pb-8">
@@ -110,7 +112,7 @@ export default function Home() {
             max={config.max}
             step={config.step}
             value={budget}
-            onChange={setBudget}
+            onChange={(value) => setBudgets((prev) => ({ ...prev, [market]: value }))}
             formatLabel={config.format}
           />
         </section>

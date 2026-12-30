@@ -1,16 +1,27 @@
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage, type Language } from '../../store/useLanguage';
 import { useMarket } from '../../store/useMarket';
+import Select from '../ui/Select';
 
-const marketFlags: Record<string, string> = {
-  tn: '\u{1F1F9}\u{1F1F3}',
-  de: '\u{1F1E9}\u{1F1EA}',
-};
+const languageOptions = [
+  { value: 'en', label: '🇬🇧 EN' },
+  { value: 'fr', label: '🇫🇷 FR' },
+  { value: 'de', label: '🇩🇪 DE' },
+];
 
 export default function Header() {
   const { t, i18n } = useTranslation();
   const { language, setLanguage } = useLanguage();
-  const { market } = useMarket();
+  const { market, setMarket } = useMarket();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  const handleMarketChange = (next: string) => {
+    setMarket(next);
+    // Results, car and compare pages belong to the previous market
+    if (pathname !== '/home') navigate('/home');
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur-sm border-b border-warmgray-border">
@@ -23,29 +34,32 @@ export default function Header() {
           </span>
         </a>
 
-        {/* Right: Language toggle + market badge */}
+        {/* Right: Language + market dropdowns */}
         <div className="flex items-center gap-3">
           {/* Language dropdown */}
-          <select
+          <Select
+            size="sm"
+            label={t('common.language')}
+            options={languageOptions}
             value={language}
-            onChange={(e) => {
-              const next = e.target.value as Language;
-              setLanguage(next);
+            onChange={(next) => {
+              setLanguage(next as Language);
               i18n.changeLanguage(next);
             }}
-            className="text-xs font-medium font-body bg-transparent border border-warmgray-border rounded-lg px-2 py-1.5 text-charcoal cursor-pointer focus:outline-none focus:border-terracotta transition-colors"
-            aria-label="Select language"
-          >
-            <option value="en">🇬🇧 EN</option>
-            <option value="fr">🇫🇷 FR</option>
-            <option value="de">🇩🇪 DE</option>
-          </select>
+          />
 
-          {/* Market badge */}
+          {/* Market dropdown */}
           {market && (
-            <span className="text-lg leading-none" title={market}>
-              {marketFlags[market] || market}
-            </span>
+            <Select
+              size="sm"
+              label={t('landing.selectMarket')}
+              options={[
+                { value: 'tn', label: `🇹🇳 ${t('landing.tunisia')}` },
+                { value: 'de', label: `🇩🇪 ${t('landing.germany')}` },
+              ]}
+              value={market}
+              onChange={handleMarketChange}
+            />
           )}
         </div>
       </div>

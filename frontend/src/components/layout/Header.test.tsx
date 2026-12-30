@@ -1,0 +1,68 @@
+import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import Header from './Header';
+import Home from '../../pages/Home';
+
+vi.mock('react-i18next', () => ({
+  initReactI18next: { type: '3rdParty', init: () => {} },
+  useTranslation: () => ({ t: (key: string) => key, i18n: { changeLanguage: () => {} } }),
+}));
+
+function openApp(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Header />
+      <Routes>
+        <Route path="/home" element={<Home />} />
+        <Route path="/car/:id" element={<p>car page</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+function marketButton() {
+  return screen.getByRole('button', { name: /landing.selectMarket/ });
+}
+
+function chooseGermany() {
+  fireEvent.keyDown(marketButton(), { key: 'ArrowDown' });
+  fireEvent.click(screen.getByRole('option', { name: /landing.germany/ }));
+}
+
+describe('Header market dropdown', () => {
+  beforeEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it('switches the open preference form to the chosen market', () => {
+    localStorage.setItem('ca_market', 'tn');
+    openApp('/home');
+    fireEvent.click(screen.getByRole('button', { name: 'bodyTypes.suv' }));
+
+    chooseGermany();
+
+    expect(marketButton().textContent).toContain('landing.germany');
+    expect(localStorage.getItem('ca_market')).toBe('de');
+    expect(screen.getByText('5,000 €')).toBeTruthy();
+    expect(screen.getByText('80,000 €')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'bodyTypes.suv' }).className).toContain('bg-peach');
+  });
+
+  it('leaves a car of the previous market', () => {
+    localStorage.setItem('ca_market', 'tn');
+    openApp('/car/1');
+
+    chooseGermany();
+
+    expect(screen.queryByText('car page')).toBeNull();
+    expect(screen.getByText('80,000 €')).toBeTruthy();
+  });
+
+  it('is hidden until a market has been chosen', () => {
+    openApp('/car/1');
+
+    expect(screen.queryByRole('button', { name: /landing.selectMarket/ })).toBeNull();
+  });
+});

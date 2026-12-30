@@ -10,6 +10,7 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@headlessui/react": "^2.2.10",
     "@sentry/react": "^10.49.0",
     "axios": "^1.7.9",
     "i18next": "^24.2.2",
