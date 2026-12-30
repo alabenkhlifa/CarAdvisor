@@ -177,9 +177,10 @@ export class CsvParserService {
     if (!price || !row.brand || !row.id) return null;
 
     const mileageKm = row.mileage_km ? parseInt(row.mileage_km, 10) : null;
+    const year = row.year ? parseInt(row.year, 10) : null;
     // Dealer-feed cars have exact but real prices; only seller-typed ones need the check.
     const isDealerFeed = row.images?.startsWith('https://api.9annas.tn/');
-    if (!isDealerFeed && isFakePrice(price, mileageKm)) return null;
+    if (!isDealerFeed && isFakePrice(price, mileageKm, year)) return null;
 
     return {
       sourceId: `tn-9annas-${row.id}`,
@@ -187,7 +188,7 @@ export class CsvParserService {
       model: row.model || '',
       trimName: null,
       fullName: row.full_name || null,
-      year: row.year ? parseInt(row.year, 10) : null,
+      year,
       condition: 'used',
       price,
       mileageKm,

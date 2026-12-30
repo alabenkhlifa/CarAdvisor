@@ -14,7 +14,7 @@ describe('isFakePrice', () => {
     ['same as the mileage', 103804, 103804],
     ['same as the mileage', 50000, 50000],
   ])('rejects %s: %i', (_reason, price, mileageKm) => {
-    expect(isFakePrice(price, mileageKm)).toBe(true);
+    expect(isFakePrice(price, mileageKm, null)).toBe(true);
   });
 
   it.each([
@@ -25,6 +25,23 @@ describe('isFakePrice', () => {
     ['odd price that cannot be a mobile number', 64875, null],
     ['odd six-digit price', 181999, null],
   ])('accepts %s: %i', (_reason, price, mileageKm) => {
-    expect(isFakePrice(price, mileageKm)).toBe(false);
+    expect(isFakePrice(price, mileageKm, null)).toBe(false);
+  });
+
+  it.each([
+    [2023, 2000],
+    [2010, 9900],
+  ])('rejects a %i car at %i', (year, price) => {
+    expect(isFakePrice(price, null, year)).toBe(true);
+  });
+
+  it.each([
+    ['from 2010 at the cut-off', 2010, 10000],
+    ['older than 2010', 2009, 9500],
+    ['older than 2010', 1990, 2000],
+    ['without a year', null, 2000],
+    ['whose year cannot be one, shown without it', 5888, 7500],
+  ])('accepts a cheap car %s', (_reason, year, price) => {
+    expect(isFakePrice(price, null, year)).toBe(false);
   });
 });

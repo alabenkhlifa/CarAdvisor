@@ -155,4 +155,23 @@ describe('CsvParserService', () => {
       expect(service.getMarketFiles('/data', 'us')).toEqual([]);
     });
   });
+
+  describe('parseFile tn_9annas', () => {
+    it('drops a recent car with an impossible price, unless the dealer feed sent it', () => {
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-')), '9annas.csv');
+      fs.writeFileSync(
+        file,
+        [
+          'id,brand,model,year,price_tnd,images',
+          '1,BMW,X3,2023,2000,https://seller/1.jpg',
+          '2,Volkswagen,Polo,1990,2000,https://seller/2.jpg',
+          '3,BMW,X3,2023,2000,https://api.9annas.tn/3.jpg',
+        ].join('\n'),
+      );
+
+      const rows = service.parseFile(file, 'tn_9annas');
+
+      expect(rows.map((r) => r.sourceId)).toEqual(['tn-9annas-2', 'tn-9annas-3']);
+    });
+  });
 });
