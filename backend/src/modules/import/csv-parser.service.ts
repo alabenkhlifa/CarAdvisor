@@ -3,6 +3,7 @@ import { parse } from 'csv-parse/sync';
 import * as fs from 'fs';
 import * as path from 'path';
 import { isFakePrice } from './fake-price';
+import { BodyType } from '../../entities/model.entity';
 
 export interface NormalizedCarRow {
   sourceId: string;
@@ -19,7 +20,8 @@ export interface NormalizedCarRow {
   engineSize: string | null;
   horsepower: number | null;
   cvFiscal: number | null;
-  bodyType: string;
+  /** null when the file doesn't say */
+  bodyType: BodyType | null;
   color: string | null;
   features: string[];
   imageUrl: string | null;
@@ -244,18 +246,19 @@ export class CsvParserService {
     return 'manual';
   }
 
-  private normalizeBodyType(raw: string | undefined): string {
-    if (!raw) return 'sedan';
-    const lower = raw.toLowerCase().trim();
-    if (lower.includes('suv') || lower.includes('crossover')) return 'suv';
-    if (lower.includes('hatch') || lower.includes('citadine') || lower.includes('compacte')) return 'hatchback';
-    if (lower.includes('break') || lower.includes('wagon') || lower.includes('kombi')) return 'wagon';
-    if (lower.includes('minivan') || lower.includes('van') || lower.includes('monospace') || lower.includes('ludospace')) return 'minivan';
-    if (lower.includes('coupe') || lower.includes('coupé')) return 'coupe';
-    if (lower.includes('cabrio') || lower.includes('convert') || lower.includes('roadster') || lower.includes('cabriolet')) return 'convertible';
-    if (lower.includes('pickup') || lower.includes('pick-up')) return 'pickup';
-    if (lower.includes('limousine') || lower.includes('berline') || lower.includes('sedan')) return 'sedan';
-    return 'sedan';
+  private normalizeBodyType(raw: string | undefined): BodyType | null {
+    const lower = (raw ?? '').toLowerCase().trim();
+    const has = (...words: string[]) => words.some((word) => lower.includes(word));
+
+    if (has('suv', 'crossover') || /4\s*[x×]\s*4/.test(lower)) return BodyType.SUV;
+    if (has('hatch', 'citadine', 'compacte', 'kleinwagen')) return BodyType.HATCHBACK;
+    if (has('break', 'wagon', 'kombi')) return BodyType.WAGON;
+    if (has('van', 'monospace', 'ludospace', 'minibus', 'utilitaire')) return BodyType.MINIVAN;
+    if (has('coupe', 'coupé')) return BodyType.COUPE;
+    if (has('cabrio', 'convert', 'roadster')) return BodyType.CONVERTIBLE;
+    if (has('pickup', 'pick-up', 'pick up')) return BodyType.PICKUP;
+    if (has('limousine', 'berline', 'sedan')) return BodyType.SEDAN;
+    return null;
   }
 
   private mergeFeatureStrings(...fields: (string | undefined)[]): string[] {

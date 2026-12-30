@@ -7,6 +7,7 @@ import { ImportLog } from '../../entities/import-log.entity';
 import { Market } from '../../entities/market.entity';
 import { CsvParserService, NormalizedCarRow } from './csv-parser.service';
 import { BrandMatcherService } from './brand-matcher.service';
+import { majorityBodyTypes, modelKey } from './body-type-majority';
 
 @Injectable()
 export class ImportService {
@@ -46,6 +47,8 @@ export class ImportService {
 
     this.logger.log(`Starting import for market: ${marketCode} (${files.length} file(s))`);
 
+    const bodyTypes = majorityBodyTypes(this.parseEveryMarket(dataDir));
+
     const allRows: NormalizedCarRow[] = [];
     const errors: Array<Record<string, unknown>> = [];
 
@@ -77,7 +80,7 @@ export class ImportService {
         const model = await this.brandMatcher.findOrCreateModel(
           brand,
           row.model || row.brand,
-          row.bodyType,
+          bodyTypes.get(modelKey(row.brand, row.model)) ?? null,
           row.fuelType,
         );
 
@@ -152,5 +155,22 @@ export class ImportService {
     );
 
     return saved;
+  }
+
+  /**
+   * Models are shared between markets, so their body type is decided from all
+   * the files, which gives the same answer whichever market is imported.
+   */
+  private parseEveryMarket(dataDir: string): NormalizedCarRow[] {
+    return ['tn', 'de']
+      .flatMap((code) => this.csvParser.getMarketFiles(dataDir, code))
+      .flatMap((file) => {
+        try {
+          return this.csvParser.parseFile(file.path, file.format);
+        } catch (err) {
+          this.logger.warn(`Body types ignore ${path.basename(file.path)}: ${(err as Error).message}`);
+          return [];
+        }
+      });
   }
 }

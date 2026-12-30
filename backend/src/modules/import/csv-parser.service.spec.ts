@@ -6,7 +6,7 @@ import { CsvParserService } from './csv-parser.service';
 describe('CsvParserService', () => {
   const service = new CsvParserService();
 
-  const parsePrivate = <T extends string>(method: string, raw: string) =>
+  const parsePrivate = <T extends string | null>(method: string, raw: string) =>
     (service as unknown as Record<string, (v: string | undefined) => T>)[method](raw);
 
   describe('normalizeFuelType', () => {
@@ -45,7 +45,19 @@ describe('CsvParserService', () => {
       ['Coupé', 'coupe'],
       ['Cabriolet', 'convertible'],
       ['Berline', 'sedan'],
-      ['unknown thing', 'sedan'],
+      ['4 x 4', 'suv'],
+      ['4×4', 'suv'],
+      ['4x4', 'suv'],
+      ['4×4Carburant: diezel', 'suv'],
+      ['SUV/Geländewagen/Pickup', 'suv'],
+      ['Pick up', 'pickup'],
+      ['Kleinwagen', 'hatchback'],
+      ['Minibus', 'minivan'],
+      ['Utilitaire', 'minivan'],
+      ['Autres', null],
+      ['Sonstige', null],
+      ['', null],
+      ['unknown thing', null],
     ])('%s -> %s', (input, expected) => {
       expect(parsePrivate('normalizeBodyType', input)).toBe(expected);
     });

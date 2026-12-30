@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
 import { Brand } from '../../entities/brand.entity';
 import { Model, BodyType } from '../../entities/model.entity';
+import { Vehicle } from '../../entities/vehicle.entity';
 
 @Injectable()
 export class BrandMatcherService {
@@ -11,10 +12,16 @@ export class BrandMatcherService {
     private readonly brandRepo: Repository<Brand>,
     @InjectRepository(Model)
     private readonly modelRepo: Repository<Model>,
+    @InjectRepository(Vehicle)
+    private readonly vehicleRepo: Repository<Vehicle>,
   ) {}
 
   async findOrCreateBrand(name: string): Promise<Brand> {
-    let brand = await this.brandRepo.findOne({ where: { name } });
+    const matches = await this.brandRepo
+      .createQueryBuilder('brand')
+      .where('LOWER(brand.name) = LOWER(:name)', { name })
+      .getMany();
+    let brand = await this.mostUsed(matches, (id) => ({ model: { brandId: id } }));
     if (!brand) {
       brand = this.brandRepo.create({ name });
       brand = await this.brandRepo.save(brand);
@@ -25,46 +32,49 @@ export class BrandMatcherService {
   async findOrCreateModel(
     brand: Brand,
     modelName: string,
-    bodyType: string,
+    bodyType: BodyType | null,
     fuelType: string,
   ): Promise<Model> {
-    let model = await this.modelRepo.findOne({
-      where: { brandId: brand.id, name: modelName },
-    });
-
-    const normalizedBodyType = this.normalizeBodyType(bodyType);
+    const matches = await this.modelRepo
+      .createQueryBuilder('model')
+      .where('model.brandId = :brandId', { brandId: brand.id })
+      .andWhere('LOWER(model.name) = LOWER(:name)', { name: modelName })
+      .getMany();
+    let model = await this.mostUsed(matches, (id) => ({ modelId: id }));
 
     if (!model) {
       model = this.modelRepo.create({
         brandId: brand.id,
         name: modelName,
-        bodyType: normalizedBodyType,
+        bodyType: bodyType ?? BodyType.SEDAN,
         fuelTypes: [fuelType],
       });
       model = await this.modelRepo.save(model);
     } else {
       // Add fuel type if not already present
-      if (!model.fuelTypes.includes(fuelType)) {
-        model.fuelTypes = [...model.fuelTypes, fuelType];
-        model = await this.modelRepo.save(model);
-      }
+      const newFuel = !model.fuelTypes.includes(fuelType);
+      const newBodyType = !!bodyType && bodyType !== model.bodyType;
+      if (newFuel) model.fuelTypes = [...model.fuelTypes, fuelType];
+      if (newBodyType) model.bodyType = bodyType;
+      if (newFuel || newBodyType) model = await this.modelRepo.save(model);
     }
 
     return model;
   }
 
-  private normalizeBodyType(raw: string): BodyType {
-    const lower = raw.toLowerCase().trim();
-    const mapping: Record<string, BodyType> = {
-      sedan: BodyType.SEDAN,
-      suv: BodyType.SUV,
-      hatchback: BodyType.HATCHBACK,
-      minivan: BodyType.MINIVAN,
-      coupe: BodyType.COUPE,
-      convertible: BodyType.CONVERTIBLE,
-      wagon: BodyType.WAGON,
-      pickup: BodyType.PICKUP,
-    };
-    return mapping[lower] || BodyType.SEDAN;
+  /** Of several spellings, the one with the most vehicles, then the lowest id. */
+  private async mostUsed<T extends { id: number }>(
+    matches: T[],
+    vehiclesOf: (id: number) => FindOptionsWhere<Vehicle>,
+  ): Promise<T | undefined> {
+    if (matches.length < 2) return matches[0];
+    const counted = await Promise.all(
+      matches.map(async (match) => ({
+        match,
+        count: await this.vehicleRepo.count({ where: vehiclesOf(match.id) }),
+      })),
+    );
+    counted.sort((a, b) => b.count - a.count || a.match.id - b.match.id);
+    return counted[0].match;
   }
 }
