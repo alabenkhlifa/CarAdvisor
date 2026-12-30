@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { parse } from 'csv-parse/sync';
 import * as fs from 'fs';
 import * as path from 'path';
+import { isFakePrice } from './fake-price';
 
 export interface NormalizedCarRow {
   sourceId: string;
@@ -173,6 +174,11 @@ export class CsvParserService {
     const price = parseFloat(row.price_tnd);
     if (!price || !row.brand || !row.id) return null;
 
+    const mileageKm = row.mileage_km ? parseInt(row.mileage_km, 10) : null;
+    // Dealer-feed cars have exact but real prices; only seller-typed ones need the check.
+    const isDealerFeed = row.images?.startsWith('https://api.9annas.tn/');
+    if (!isDealerFeed && isFakePrice(price, mileageKm)) return null;
+
     return {
       sourceId: `tn-9annas-${row.id}`,
       brand: row.brand,
@@ -182,7 +188,7 @@ export class CsvParserService {
       year: row.year ? parseInt(row.year, 10) : null,
       condition: 'used',
       price,
-      mileageKm: row.mileage_km ? parseInt(row.mileage_km, 10) : null,
+      mileageKm,
       fuelType: this.normalizeFuelType(row.fuel_type),
       transmission: this.normalizeTransmission(row.transmission),
       engineSize: row.cylindree || null,
@@ -192,7 +198,8 @@ export class CsvParserService {
       bodyType: this.normalizeBodyType(row.body_type),
       color: row.color_exterior || null,
       features: [],
-      imageUrl: row.thumbnail || this.firstImage(row.images) || null,
+      // 9annas deletes its thumbnails after a while; the original photos stay up.
+      imageUrl: this.firstImage(row.images) || row.thumbnail || null,
       sourceUrl: this.build9annasUrl(row),
     };
   }

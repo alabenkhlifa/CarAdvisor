@@ -90,6 +90,44 @@ describe('CsvParserService', () => {
     });
   });
 
+  describe('9annas', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-'));
+    const csvPath = path.join(tmpDir, '9annas_tn_used_cars.csv');
+
+    beforeAll(() => {
+      fs.writeFileSync(
+        csvPath,
+        [
+          'id,brand,model,price_tnd,thumbnail,images',
+          '1,Seat,Arona,50000,https://thumb/1.jpg,https://photo/1a; https://photo/1b',
+          '2,Seat,Ibiza,40000,https://thumb/2.jpg,',
+        ].join('\n'),
+      );
+    });
+
+    afterAll(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+
+    it('prefers the original photo over the short-lived thumbnail', () => {
+      const rows = service.parseFile(csvPath, 'tn_9annas');
+      expect(rows.map((r) => r.imageUrl)).toEqual(['https://photo/1a', 'https://thumb/2.jpg']);
+    });
+
+    it('drops cars whose price is a phone number, but trusts the dealer feed', () => {
+      const pricesPath = path.join(tmpDir, 'prices.csv');
+      fs.writeFileSync(
+        pricesPath,
+        [
+          'id,brand,model,price_tnd,mileage_km,images',
+          '1,Audi,Q3,55111,,https://photo/1',
+          '2,Hyundai,i20,55111,47000,https://api.9annas.tn/img?id=2',
+          '3,Seat,Arona,64500,,https://photo/3',
+        ].join('\n'),
+      );
+      const rows = service.parseFile(pricesPath, 'tn_9annas');
+      expect(rows.map((r) => r.sourceId)).toEqual(['tn-9annas-2', 'tn-9annas-3']);
+    });
+  });
+
   describe('getMarketFiles', () => {
     it('returns DE file for de market', () => {
       const files = service.getMarketFiles('/data', 'de');
