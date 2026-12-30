@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage, type Language } from '../../store/useLanguage';
 import { useMarket } from '../../store/useMarket';
 import Select from '../ui/Select';
@@ -36,6 +36,19 @@ export default function Header() {
 
         {/* Right: Language + market dropdowns */}
         <div className="flex items-center gap-3">
+          {/* On phones the bottom bar has this link */}
+          <Link
+            to="/favorites"
+            className={`hidden md:inline-flex items-center gap-1.5 text-sm font-medium font-body transition-colors hover:text-terracotta ${
+              pathname === '/favorites' ? 'text-terracotta' : 'text-charcoal'
+            }`}
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+            </svg>
+            {t('nav.favorites')}
+          </Link>
+
           {/* Language dropdown */}
           <Select
             size="sm"

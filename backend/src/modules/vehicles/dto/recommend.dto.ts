@@ -1,5 +1,7 @@
 import { IsString, IsOptional, IsInt, IsEnum, Min, Max } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsBodyTypes } from './body-types';
+import { BodyType } from '../../../entities/model.entity';
 import { VehicleSortOption } from './search-vehicles.dto';
 
 export class RecommendDto {
@@ -22,9 +24,8 @@ export class RecommendDto {
   @IsString()
   condition?: string;
 
-  @IsOptional()
-  @IsString()
-  bodyType?: string;
+  @IsBodyTypes()
+  bodyType?: BodyType[];
 
   @IsOptional()
   @IsString()

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useVehicle } from '../hooks/useVehicle';
 import PriceDisplay from '../components/vehicles/PriceDisplay';
 import SpecsGrid from '../components/vehicles/SpecsGrid';
+import BackLink from '../components/vehicles/BackLink';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
@@ -36,12 +37,7 @@ export default function CarDetail() {
         <p className="text-warmgray font-body">
           {error ?? 'Vehicle not found'}
         </p>
-        <Link
-          to="/recommendations"
-          className="text-terracotta hover:text-terracotta-hover font-body font-medium transition-colors"
-        >
-          {t('carDetail.backToResults')}
-        </Link>
+        <BackLink className="text-terracotta hover:text-terracotta-hover font-body font-medium transition-colors" />
       </div>
     );
   }
@@ -59,25 +55,24 @@ export default function CarDetail() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
       {/* Back button */}
-      <Link
-        to="/recommendations"
+      <BackLink
         className="inline-flex items-center gap-1.5 text-sm text-warmgray hover:text-charcoal font-body transition-colors"
-      >
-        <svg
-          className="w-4 h-4"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
-        {t('carDetail.backToResults')}
-      </Link>
+        icon={
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+        }
+      />
 
       {/* Hero image */}
       <div

@@ -53,6 +53,14 @@
     "noResults": "Aucun résultat trouvé",
     "loading": "Chargement..."
   },
+  "errors": {
+    "tooManyRequests": "Trop de requêtes. Patientez une minute puis réessayez.",
+    "generic": "Une erreur s'est produite. Veuillez réessayer."
+  },
+  "favorites": {
+    "empty": "Aucun favori pour le moment",
+    "emptyDesc": "Touchez le cœur d'une voiture pour la retrouver ici."
+  },
   "header": {
     "appName": "CarAdvisor"
   },
@@ -94,7 +102,6 @@
   },
   "compare": {
     "title": "Comparer les véhicules",
-    "backToResults": "Retour aux résultats",
     "remove": "Retirer",
     "vs": "Spécification"
   },

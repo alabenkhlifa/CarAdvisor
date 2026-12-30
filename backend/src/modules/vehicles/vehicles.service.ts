@@ -88,8 +88,8 @@ export class VehiclesService {
       qb.andWhere('v.price <= :maxPrice', { maxPrice: query.maxPrice });
     }
 
-    if (query.bodyType) {
-      qb.andWhere('model.bodyType = :bodyType', { bodyType: query.bodyType });
+    if (query.bodyType?.length) {
+      qb.andWhere('model.bodyType IN (:...bodyTypes)', { bodyTypes: query.bodyType });
     }
 
     if (query.fuelType) {
@@ -141,6 +141,17 @@ export class VehiclesService {
       throw new NotFoundException(`Vehicle not found: ${id}`);
     }
     return vehicle;
+  }
+
+  /** The cars among these ids that are still listed, in the order given. */
+  async findAvailable(ids: number[]): Promise<Vehicle[]> {
+    if (ids.length === 0) return [];
+    const vehicles = await this.vehicleRepo.find({
+      where: { id: In(ids), isAvailable: true },
+      relations: ['model', 'model.brand', 'market'],
+    });
+    const byId = new Map(vehicles.map((v) => [v.id, v]));
+    return ids.flatMap((id) => byId.get(id) ?? []);
   }
 
   async compare(ids: number[]): Promise<Vehicle[]> {

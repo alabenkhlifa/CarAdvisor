@@ -1,10 +1,12 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useRecommendations } from '../hooks/useRecommendations';
 import { useCompare } from '../hooks/useCompare';
 import { useMarket } from '../store/useMarket';
 import VehicleGrid from '../components/vehicles/VehicleGrid';
+import CompareBar from '../components/vehicles/CompareBar';
+import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import Button from '../components/ui/Button';
 import Select from '../components/ui/Select';
@@ -22,13 +24,19 @@ const sortOptions = [
   { value: 'year_asc', labelKey: 'recommendations.sortYearAsc' },
 ];
 
+function positiveInt(value: string | null): number | undefined {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? n : undefined;
+}
+
 export default function Recommendations() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [sort, setSort] = useState('');
-  const [page, setPage] = useState(1);
-  const [brandId, setBrandId] = useState<number | undefined>();
-  const [modelId, setModelId] = useState<number | undefined>();
+  // Kept in the address so that coming back from a car finds them again
+  const [params, setParams] = useSearchParams();
+  const sort = sortOptions.find((o) => o.value === params.get('sort'))?.value ?? '';
+  const page = positiveInt(params.get('page')) ?? 1;
+  const brandId = positiveInt(params.get('brand'));
+  const modelId = brandId ? positiveInt(params.get('model')) : undefined;
   const [brands, setBrands] = useState<Brand[]>([]);
   const [models, setModels] = useState<Model[]>([]);
   const { market } = useMarket();
@@ -43,6 +51,24 @@ export default function Recommendations() {
   const { selectedIds, toggleCompare } = useCompare();
   const [aiSelectedIds, setAiSelectedIds] = useState<number[]>([]);
 
+  useScrollRestoration(!loading);
+
+  const updateParams = (changes: Record<string, string | number | undefined>) => {
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        Object.entries(changes).forEach(([key, value]) => {
+          if (value) next.set(key, String(value));
+          else next.delete(key);
+        });
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  const setPage = (next: number) => updateParams({ page: next > 1 ? next : undefined });
+
   const toggleAiSelect = useCallback((id: number) => {
     setAiSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
@@ -50,8 +76,7 @@ export default function Recommendations() {
   }, []);
 
   const handleSortChange = (newSort: string) => {
-    setSort(newSort);
-    setPage(1);
+    updateParams({ sort: newSort, page: undefined });
   };
 
   useEffect(() => {
@@ -63,7 +88,7 @@ export default function Recommendations() {
       condition: prefs.condition === 'both' ? undefined : (prefs.condition ?? undefined),
       minPrice,
       maxPrice,
-      bodyType: prefs.bodyType ?? undefined,
+      bodyType: prefs.bodyTypes,
       fuelType: prefs.fuelType ?? undefined,
       transmission: prefs.transmission ?? undefined,
     }).then((data) => {
@@ -73,11 +98,8 @@ export default function Recommendations() {
   }, [market, prefsKey]);
 
   useEffect(() => {
-    setModelId(undefined);
-    if (!brandId || !market) {
-      setModels([]);
-      return;
-    }
+    setModels([]);
+    if (!brandId || !market) return;
     let cancelled = false;
     const prefs: Preferences = JSON.parse(prefsKey);
     const [minPrice, maxPrice] = prefs.budgets[market] ?? [];
@@ -86,7 +108,7 @@ export default function Recommendations() {
       condition: prefs.condition === 'both' ? undefined : (prefs.condition ?? undefined),
       minPrice,
       maxPrice,
-      bodyType: prefs.bodyType ?? undefined,
+      bodyType: prefs.bodyTypes,
       fuelType: prefs.fuelType ?? undefined,
       transmission: prefs.transmission ?? undefined,
     }).then((data) => {
@@ -96,13 +118,11 @@ export default function Recommendations() {
   }, [brandId, market, prefsKey]);
 
   const handleBrandChange = (value: string) => {
-    setBrandId(value ? Number(value) : undefined);
-    setPage(1);
+    updateParams({ brand: value, model: undefined, page: undefined });
   };
 
   const handleModelChange = (value: string) => {
-    setModelId(value ? Number(value) : undefined);
-    setPage(1);
+    updateParams({ model: value, page: undefined });
   };
 
   if (loading) {
@@ -116,7 +136,7 @@ export default function Recommendations() {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
-        <p className="text-warmgray font-body">{error}</p>
+        <p className="text-warmgray font-body">{t(error)}</p>
         <Link
           to="/home"
           className="text-terracotta hover:text-terracotta-hover font-body font-medium transition-colors"
@@ -223,7 +243,7 @@ export default function Recommendations() {
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 pt-6">
               <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => setPage(Math.max(1, page - 1))}
                 disabled={page === 1}
                 className="px-4 py-2 rounded-xl border border-warmgray-border text-sm font-body text-charcoal disabled:opacity-30 disabled:cursor-not-allowed hover:border-terracotta hover:text-terracotta transition-colors"
               >
@@ -254,7 +274,7 @@ export default function Recommendations() {
                 })}
 
               <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => setPage(Math.min(totalPages, page + 1))}
                 disabled={page === totalPages}
                 className="px-4 py-2 rounded-xl border border-warmgray-border text-sm font-body text-charcoal disabled:opacity-30 disabled:cursor-not-allowed hover:border-terracotta hover:text-terracotta transition-colors"
               >
@@ -265,19 +285,7 @@ export default function Recommendations() {
         </>
       )}
 
-      {/* Floating compare button */}
-      {selectedIds.length >= 2 && (
-        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50">
-          <Button
-            size="lg"
-            onClick={() =>
-              navigate(`/compare?ids=${selectedIds.join(',')}`)
-            }
-          >
-            {t('recommendations.compareButton')} ({selectedIds.length})
-          </Button>
-        </div>
-      )}
+      <CompareBar ids={selectedIds} />
 
       {/* Chat — always floating overlay, never takes grid space */}
       {CHAT_ENABLED && (

@@ -1,5 +1,7 @@
 import axios, { AxiosError } from 'axios';
 import { toast } from 'sonner';
+import i18n from 'i18next';
+import { errorKey } from '../lib/errorKey';
 
 const baseURL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api';
 
@@ -11,10 +13,10 @@ api.interceptors.response.use(
     const status = error.response?.status;
     const silent = (error.config as { silent?: boolean } | undefined)?.silent;
 
-    if (!silent && status && status >= 500) {
-      toast.error('Something went wrong. Please try again.');
-    } else if (!silent && status === 429) {
-      toast.error('Too many requests — please slow down.');
+    if (!silent && status && (status >= 500 || status === 429)) {
+      // One toast per kind, however many requests failed together
+      const key = errorKey(error);
+      toast.error(i18n.t(key), { id: key });
     }
 
     return Promise.reject(error);

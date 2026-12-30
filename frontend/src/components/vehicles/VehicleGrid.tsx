@@ -5,15 +5,15 @@ import type { Vehicle } from '@shared/types';
 interface VehicleGridProps {
   vehicles: Vehicle[];
   compareIds: number[];
-  aiSelectedIds: number[];
+  aiSelectedIds?: number[];
   onCompareToggle: (id: number) => void;
-  onAiSelectToggle: (id: number) => void;
+  onAiSelectToggle?: (id: number) => void;
 }
 
 export default function VehicleGrid({
   vehicles,
   compareIds,
-  aiSelectedIds,
+  aiSelectedIds = [],
   onCompareToggle,
   onAiSelectToggle,
 }: VehicleGridProps) {

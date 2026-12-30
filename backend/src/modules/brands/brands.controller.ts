@@ -6,6 +6,8 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { BrandsService, ModelFilter } from './brands.service';
+import { BodyTypesPipe } from './body-types.pipe';
+import { BodyType } from '../../entities/model.entity';
 
 @Controller('api/brands')
 export class BrandsController {
@@ -17,7 +19,7 @@ export class BrandsController {
     @Query('condition') condition?: string,
     @Query('minPrice') minPrice?: string,
     @Query('maxPrice') maxPrice?: string,
-    @Query('bodyType') bodyType?: string,
+    @Query('bodyType', BodyTypesPipe) bodyType?: BodyType[],
     @Query('fuelType') fuelType?: string,
     @Query('transmission') transmission?: string,
   ) {
@@ -39,7 +41,7 @@ export class BrandsController {
     @Query('condition') condition?: string,
     @Query('minPrice') minPrice?: string,
     @Query('maxPrice') maxPrice?: string,
-    @Query('bodyType') bodyType?: string,
+    @Query('bodyType', BodyTypesPipe) bodyType?: BodyType[],
     @Query('fuelType') fuelType?: string,
     @Query('transmission') transmission?: string,
   ) {

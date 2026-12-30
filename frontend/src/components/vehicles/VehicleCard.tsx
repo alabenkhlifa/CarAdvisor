@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Badge from '../ui/Badge';
 import { CATEGORIES, categorizeFeature } from '../../lib/featureCategory';
@@ -12,7 +12,8 @@ interface VehicleCardProps {
   isAiSelected: boolean;
   isFavorite: boolean;
   onCompareToggle: (id: number) => void;
-  onAiSelectToggle: (id: number) => void;
+  /** Left out on pages without the chat */
+  onAiSelectToggle?: (id: number) => void;
   onFavoriteToggle: (id: number) => void;
 }
 
@@ -132,6 +133,8 @@ export default function VehicleCard({
 }: VehicleCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // Tells the car page which list to go back to
+  const origin = { from: useLocation().pathname };
   const [failedImage, setFailedImage] = useState<string | null>(null);
 
   const marketCode = vehicle.market?.code ?? 'tn';
@@ -179,7 +182,7 @@ export default function VehicleCard({
   }, [vehicle.sourceId, vehicle.sourceUrl]);
 
   const handleCardClick = () => {
-    navigate(`/car/${vehicle.id}`);
+    navigate(`/car/${vehicle.id}`, { state: origin });
   };
 
   return (
@@ -269,7 +272,7 @@ export default function VehicleCard({
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
           </button>
-          {CHAT_ENABLED && (
+          {CHAT_ENABLED && onAiSelectToggle && (
             <button
               onClick={(e) => { e.stopPropagation(); onAiSelectToggle(vehicle.id); }}
               className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
@@ -386,6 +389,9 @@ export default function VehicleCard({
           {/* View details */}
           <Link
             to={`/car/${vehicle.id}`}
+            state={origin}
+            // The card navigates too, which would add a second history entry
+            onClick={(e) => e.stopPropagation()}
             className="text-sm font-medium text-terracotta hover:text-terracotta-hover transition-colors font-body"
           >
             {t('vehicle.viewDetails')}

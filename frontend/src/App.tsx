@@ -8,6 +8,7 @@ import './i18n/config';
 const Landing = lazy(() => import('./pages/Landing'));
 const Home = lazy(() => import('./pages/Home'));
 const Recommendations = lazy(() => import('./pages/Recommendations'));
+const Favorites = lazy(() => import('./pages/Favorites'));
 const CarDetail = lazy(() => import('./pages/CarDetail'));
 const Compare = lazy(() => import('./pages/Compare'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -32,6 +33,7 @@ function App() {
             <Route path="/" element={<Landing />} />
             <Route path="/home" element={wrap(<Home />)} />
             <Route path="/recommendations" element={wrap(<Recommendations />)} />
+            <Route path="/favorites" element={wrap(<Favorites />)} />
             <Route path="/compare" element={wrap(<Compare />)} />
             <Route path="/car/:id" element={wrap(<CarDetail />)} />
             <Route path="/privacy" element={wrap(<Privacy />)} />

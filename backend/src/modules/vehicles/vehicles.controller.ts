@@ -12,6 +12,7 @@ import { ScoringService } from './scoring.service';
 import { SearchVehiclesDto } from './dto/search-vehicles.dto';
 import { CompareVehiclesDto } from './dto/compare-vehicles.dto';
 import { RecommendDto } from './dto/recommend.dto';
+import { VehiclesByIdsDto } from './dto/vehicles-by-ids.dto';
 import { paginate } from '../../common/dto/pagination.dto';
 
 @Controller('api/vehicles')
@@ -34,6 +35,11 @@ export class VehiclesController {
   @Post('compare')
   compare(@Body() body: CompareVehiclesDto) {
     return this.vehiclesService.compare(body.ids);
+  }
+
+  @Post('by-ids')
+  findByIds(@Body() body: VehiclesByIdsDto) {
+    return this.vehiclesService.findAvailable(body.ids);
   }
 
   @Post('recommend')

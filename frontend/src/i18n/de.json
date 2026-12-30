@@ -53,6 +53,14 @@
     "noResults": "Keine Ergebnisse",
     "loading": "Lädt..."
   },
+  "errors": {
+    "tooManyRequests": "Zu viele Anfragen. Bitte warten Sie eine Minute und versuchen Sie es erneut.",
+    "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+  },
+  "favorites": {
+    "empty": "Noch keine Favoriten",
+    "emptyDesc": "Tippen Sie auf das Herz eines Autos, um es hier zu speichern."
+  },
   "header": {
     "appName": "CarAdvisor"
   },
@@ -94,7 +102,6 @@
   },
   "compare": {
     "title": "Fahrzeuge vergleichen",
-    "backToResults": "Zurück zu den Ergebnissen",
     "remove": "Entfernen",
     "vs": "Merkmal"
   },

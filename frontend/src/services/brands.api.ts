@@ -6,7 +6,7 @@ export interface ModelFilters {
   condition?: string;
   minPrice?: number;
   maxPrice?: number;
-  bodyType?: string;
+  bodyType?: string[];
   fuelType?: string;
   transmission?: string;
 }
@@ -19,7 +19,7 @@ export async function getBrands(
   if (filters.condition) params.condition = filters.condition;
   if (filters.minPrice !== undefined) params.minPrice = filters.minPrice;
   if (filters.maxPrice !== undefined) params.maxPrice = filters.maxPrice;
-  if (filters.bodyType) params.bodyType = filters.bodyType;
+  if (filters.bodyType?.length) params.bodyType = filters.bodyType.join(',');
   if (filters.fuelType) params.fuelType = filters.fuelType;
   if (filters.transmission) params.transmission = filters.transmission;
   const { data } = await api.get<Brand[]>('/brands', { params });
@@ -35,7 +35,7 @@ export async function getModels(
   if (filters.condition) params.condition = filters.condition;
   if (filters.minPrice !== undefined) params.minPrice = filters.minPrice;
   if (filters.maxPrice !== undefined) params.maxPrice = filters.maxPrice;
-  if (filters.bodyType) params.bodyType = filters.bodyType;
+  if (filters.bodyType?.length) params.bodyType = filters.bodyType.join(',');
   if (filters.fuelType) params.fuelType = filters.fuelType;
   if (filters.transmission) params.transmission = filters.transmission;
   const { data } = await api.get<Model[]>(`/brands/${brandId}/models`, { params });

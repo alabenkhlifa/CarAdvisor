@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { recommendVehicles } from '../services/vehicles.api';
 import { usePreferences, type Preferences } from '../store/usePreferences';
 import { useMarket } from '../store/useMarket';
+import { errorKey } from '../lib/errorKey';
 import type { Vehicle } from '@shared/types';
 
 export function useRecommendations(
@@ -50,7 +51,7 @@ export function useRecommendations(
             prefs.condition === 'both'
               ? undefined
               : (prefs.condition ?? undefined),
-          bodyType: prefs.bodyType ?? undefined,
+          bodyType: prefs.bodyTypes.length ? prefs.bodyTypes : undefined,
           fuelType: prefs.fuelType ?? undefined,
           transmission: prefs.transmission ?? undefined,
           brandId,
@@ -66,7 +67,7 @@ export function useRecommendations(
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to fetch recommendations');
+          setError(errorKey(err));
         }
       } finally {
         if (!cancelled) {

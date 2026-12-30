@@ -60,6 +60,15 @@ describe('Header market dropdown', () => {
     expect(screen.getByText('80,000 €')).toBeTruthy();
   });
 
+  it('links to the favourites, from wider screens only', () => {
+    openApp('/car/1');
+
+    const link = screen.getByRole('link', { name: 'nav.favorites' });
+
+    expect(link.getAttribute('href')).toBe('/favorites');
+    expect(link.className).toContain('hidden md:inline-flex');
+  });
+
   it('is hidden until a market has been chosen', () => {
     openApp('/car/1');
 

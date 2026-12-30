@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { useLocation, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { compareVehicles } from '../services/vehicles.api';
 import ComparisonTable from '../components/vehicles/ComparisonTable';
+import BackLink from '../components/vehicles/BackLink';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import type { Vehicle } from '@shared/types';
 
@@ -10,6 +11,8 @@ export default function Compare() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  // Where the visitor came from, kept while cars are removed
+  const { state } = useLocation();
 
   const ids = useMemo(() => {
     const raw = searchParams.get('ids') ?? '';
@@ -57,13 +60,14 @@ export default function Compare() {
     (id: number) => {
       const remaining = ids.filter((v) => v !== id);
       if (remaining.length < 2) {
-        navigate('/recommendations');
+        if (state?.from) navigate(-1);
+        else navigate('/recommendations', { replace: true });
         return;
       }
-      setSearchParams({ ids: remaining.join(',') });
+      setSearchParams({ ids: remaining.join(',') }, { replace: true, state });
       setVehicles((prev) => prev.filter((v) => v.id !== id));
     },
-    [ids, navigate, setSearchParams],
+    [ids, navigate, setSearchParams, state],
   );
 
   if (loading) {
@@ -78,12 +82,7 @@ export default function Compare() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
         <p className="text-warmgray font-body">{error}</p>
-        <Link
-          to="/recommendations"
-          className="text-terracotta hover:text-terracotta-hover font-body font-medium transition-colors"
-        >
-          {t('compare.backToResults')}
-        </Link>
+        <BackLink className="text-terracotta hover:text-terracotta-hover font-body font-medium transition-colors" />
       </div>
     );
   }
@@ -94,12 +93,7 @@ export default function Compare() {
         <p className="text-warmgray font-body">
           {t('recommendations.noResults')}
         </p>
-        <Link
-          to="/recommendations"
-          className="text-terracotta hover:text-terracotta-hover font-body font-medium transition-colors"
-        >
-          {t('compare.backToResults')}
-        </Link>
+        <BackLink className="text-terracotta hover:text-terracotta-hover font-body font-medium transition-colors" />
       </div>
     );
   }
@@ -108,25 +102,24 @@ export default function Compare() {
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
       {/* Header */}
       <div>
-        <Link
-          to="/recommendations"
+        <BackLink
           className="inline-flex items-center gap-1.5 text-sm text-warmgray hover:text-charcoal font-body transition-colors mb-2"
-        >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-          {t('compare.backToResults')}
-        </Link>
+          icon={
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+          }
+        />
         <h1 className="font-display text-3xl text-charcoal">
           {t('compare.title')}
         </h1>

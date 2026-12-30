@@ -71,3 +71,37 @@ describe('Home budget', () => {
     expect(screen.getByText('80,000 €')).toBeTruthy();
   });
 });
+
+describe('Home body types', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  const chip = (type: string) => screen.getByRole('button', { name: `bodyTypes.${type}` });
+  const saved = () => JSON.parse(localStorage.getItem('ca_preferences')!);
+
+  it('keeps every chosen body type', () => {
+    openHome('tn');
+    fireEvent.click(chip('suv'));
+    fireEvent.click(chip('sedan'));
+    submit();
+
+    expect(saved().bodyTypes).toEqual(['suv', 'sedan']);
+    openHome('tn');
+    expect(chip('suv').className).toContain('bg-peach');
+    expect(chip('sedan').className).toContain('bg-peach');
+    expect(chip('coupe').className).not.toContain('bg-peach');
+  });
+
+  it('honours a single body type saved earlier, until it is unchosen', () => {
+    localStorage.setItem('ca_preferences', JSON.stringify({ bodyType: 'suv' }));
+
+    openHome('tn');
+    expect(chip('suv').className).toContain('bg-peach');
+    fireEvent.click(chip('suv'));
+    submit();
+
+    openHome('tn');
+    expect(chip('suv').className).not.toContain('bg-peach');
+  });
+});

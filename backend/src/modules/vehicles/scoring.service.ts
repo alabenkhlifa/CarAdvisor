@@ -6,7 +6,7 @@ export interface RecommendPreferences {
   maxPrice?: number;
   fuelType?: string;
   transmission?: string;
-  bodyType?: string;
+  bodyType?: string[];
 }
 
 export interface ScoredVehicle extends Vehicle {
@@ -114,16 +114,14 @@ export class ScoringService {
     vehicle: Vehicle,
     preferences: RecommendPreferences,
   ): number {
-    if (!preferences.bodyType) {
+    if (!preferences.bodyType?.length) {
       return 80;
     }
     const vehicleBodyType = vehicle.model?.bodyType;
     if (!vehicleBodyType) {
       return 0;
     }
-    return vehicleBodyType.toLowerCase() === preferences.bodyType.toLowerCase()
-      ? 100
-      : 0;
+    return preferences.bodyType.includes(vehicleBodyType) ? 100 : 0;
   }
 
   private scoreYearNewness(vehicle: Vehicle, currentYear: number): number {

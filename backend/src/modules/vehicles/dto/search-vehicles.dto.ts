@@ -1,5 +1,7 @@
 import { IsOptional, IsString, IsEnum, IsInt, Min } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsBodyTypes } from './body-types';
+import { BodyType } from '../../../entities/model.entity';
 import { PaginationQuery } from '../../../common/dto/pagination.dto';
 
 export enum VehicleSortOption {
@@ -29,9 +31,8 @@ export class SearchVehiclesDto extends PaginationQuery {
   @Min(0)
   maxPrice?: number;
 
-  @IsOptional()
-  @IsString()
-  bodyType?: string;
+  @IsBodyTypes()
+  bodyType?: BodyType[];
 
   @IsOptional()
   @IsString()

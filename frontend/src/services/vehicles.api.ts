@@ -31,12 +31,17 @@ export async function compareVehicles(ids: number[]): Promise<Vehicle[]> {
   return data;
 }
 
+export async function getVehiclesByIds(ids: number[]): Promise<Vehicle[]> {
+  const { data } = await api.post<Vehicle[]>('/vehicles/by-ids', { ids });
+  return data;
+}
+
 export interface RecommendRequest {
   market: string;
   minPrice?: number;
   maxPrice?: number;
   condition?: string;
-  bodyType?: string;
+  bodyType?: string[];
   fuelType?: string;
   transmission?: string;
   brandId?: number;

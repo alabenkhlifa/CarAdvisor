@@ -55,7 +55,7 @@ export default function Home() {
     preferences.condition ?? 'both',
   );
   const [selectedBodyTypes, setSelectedBodyTypes] = useState<BodyType[]>(
-    preferences.bodyType ? [preferences.bodyType] : [],
+    preferences.bodyTypes,
   );
   const [fuelType, setFuelType] = useState<string | null>(preferences.fuelType);
   const [transmission, setTransmission] = useState<'manual' | 'automatic' | null>(
@@ -80,7 +80,7 @@ export default function Home() {
     setPreferences({
       budgets: { ...budgets, [market]: budget },
       condition,
-      bodyType: selectedBodyTypes.length === 1 ? selectedBodyTypes[0] : null,
+      bodyTypes: selectedBodyTypes,
       fuelType,
       transmission,
     });

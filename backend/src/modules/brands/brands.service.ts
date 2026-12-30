@@ -10,7 +10,7 @@ export interface ModelFilter {
   condition?: string;
   minPrice?: number;
   maxPrice?: number;
-  bodyType?: string;
+  bodyType?: string[];
   fuelType?: string;
   transmission?: string;
 }
@@ -58,8 +58,8 @@ export class BrandsService {
     if (filters.maxPrice !== undefined) {
       qb.andWhere('v.price <= :maxPrice', { maxPrice: filters.maxPrice });
     }
-    if (filters.bodyType) {
-      qb.andWhere('model."bodyType" = :bodyType', { bodyType: filters.bodyType });
+    if (filters.bodyType?.length) {
+      qb.andWhere('model."bodyType" IN (:...bodyTypes)', { bodyTypes: filters.bodyType });
     }
     if (filters.fuelType) {
       qb.andWhere('v."fuelType" = :fuelType', { fuelType: filters.fuelType });
@@ -116,8 +116,8 @@ export class BrandsService {
     if (filters.maxPrice !== undefined) {
       qb.andWhere('v.price <= :maxPrice', { maxPrice: filters.maxPrice });
     }
-    if (filters.bodyType) {
-      qb.andWhere('model."bodyType" = :bodyType', { bodyType: filters.bodyType });
+    if (filters.bodyType?.length) {
+      qb.andWhere('model."bodyType" IN (:...bodyTypes)', { bodyTypes: filters.bodyType });
     }
     if (filters.fuelType) {
       qb.andWhere('v."fuelType" = :fuelType', { fuelType: filters.fuelType });
