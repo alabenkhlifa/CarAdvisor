@@ -83,6 +83,10 @@ export class Vehicle {
   @Column({ type: 'varchar', nullable: true })
   imageUrl!: string | null;
 
+  /** The ad's other photos, after imageUrl */
+  @Column({ type: 'text', array: true, default: '{}' })
+  moreImageUrls!: string[];
+
   @Column({ type: 'varchar', nullable: true })
   sourceUrl!: string | null;
 

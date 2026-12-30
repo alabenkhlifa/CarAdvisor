@@ -215,6 +215,27 @@ describe('CsvParserService', () => {
       expect(rows.map((r) => r.imageUrl)).toEqual(['https://photo/1', 'https://thumb/2']);
     });
 
+    it('keeps every other photo of the ad, in order', () => {
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-')), '9annas.csv');
+      fs.writeFileSync(
+        file,
+        [
+          'id,brand,model,price_tnd,thumbnail,images',
+          '1,Kia,Rio,40000,https://thumb/1,https://api.9annas.tn/img?id=1; https://photo/1; https://photo/2; https://photo/3',
+          '2,Kia,Rio,40000,https://thumb/2,https://photo/4',
+          '3,Kia,Rio,40000,https://thumb/3,',
+        ].join('\n'),
+      );
+
+      const rows = service.parseFile(file, 'tn_9annas');
+
+      expect(rows.map((r) => [r.imageUrl, r.moreImageUrls])).toEqual([
+        ['https://photo/1', ['https://photo/2', 'https://photo/3']],
+        ['https://photo/4', []],
+        ['https://thumb/3', []],
+      ]);
+    });
+
     it('links to the original ad, or to 9annas when its address is not known', () => {
       const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-')), '9annas.csv');
       fs.writeFileSync(

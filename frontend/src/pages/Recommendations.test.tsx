@@ -15,6 +15,7 @@ vi.mock('../services/brands.api');
 const car = {
   id: 5,
   condition: 'used',
+  moreImageUrls: [],
   price: 50000,
   year: null,
   mileageKm: null,

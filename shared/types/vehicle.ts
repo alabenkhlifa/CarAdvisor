@@ -29,6 +29,8 @@ export interface Vehicle {
   color: string | null;
   features: Record<string, boolean> | null;
   imageUrl: string | null;
+  /** The ad's other photos, after imageUrl */
+  moreImageUrls: string[];
   sourceUrl: string | null;
   sourceId: string;
   isAvailable: boolean;

@@ -28,6 +28,8 @@ export interface NormalizedCarRow {
   color: string | null;
   features: string[];
   imageUrl: string | null;
+  /** The ad's other photos; only 9annas gives more than one */
+  moreImageUrls?: string[];
   sourceUrl: string | null;
   /** When the ad was posted; only 9annas tells */
   listedAt: Date | null;
@@ -200,6 +202,8 @@ export class CsvParserService {
       this.normalizeFuelType(row.fuel_type) ??
       (isElectricOnly(row.brand, row.model || '') ? 'electric' : null);
 
+    const [photo, ...moreImageUrls] = this.listPhotos(row.images);
+
     return {
       sourceId: `tn-9annas-${row.id}`,
       brand: row.brand,
@@ -221,7 +225,8 @@ export class CsvParserService {
       color: row.color_exterior || null,
       features: [],
       // 9annas deletes its thumbnails after a while; the original photos stay up.
-      imageUrl: this.firstImage(row.images) || row.thumbnail || null,
+      imageUrl: photo || row.thumbnail || null,
+      moreImageUrls,
       // 9annas only collects ads from other sites
       sourceUrl: row.original_url || this.build9annasUrl(row),
       listedAt: this.parseDate(row.listing_date),
@@ -257,9 +262,9 @@ export class CsvParserService {
       .replace(/^-+|-+$/g, '');
   }
 
-  private firstImage(raw: string | undefined): string | null {
+  private listPhotos(raw: string | undefined): string[] {
     const photos = (raw ?? '').split(';').map((photo) => photo.trim());
-    return photos.find((photo) => photo && !photo.startsWith(DEALER_PHOTO)) ?? null;
+    return photos.filter((photo) => photo && !photo.startsWith(DEALER_PHOTO));
   }
 
   private normalizeFuelType(raw: string | undefined): string | null {

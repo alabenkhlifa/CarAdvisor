@@ -107,7 +107,9 @@
     "features": "Ausstattung",
     "similar": "Ähnliche Autos",
     "notFound": "Fahrzeug nicht gefunden",
-    "unlisted": "Dieses Auto ist nicht mehr in unseren Anzeigen. Das Angebot ist möglicherweise abgelaufen."
+    "unlisted": "Dieses Auto ist nicht mehr in unseren Anzeigen. Das Angebot ist möglicherweise abgelaufen.",
+    "previousPhoto": "Vorheriges Foto",
+    "nextPhoto": "Nächstes Foto"
   },
   "compare": {
     "title": "Fahrzeuge vergleichen",

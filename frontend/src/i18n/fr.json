@@ -107,7 +107,9 @@
     "features": "Équipements",
     "similar": "Voitures similaires",
     "notFound": "Véhicule introuvable",
-    "unlisted": "Cette voiture n'est plus dans nos annonces. L'offre a peut-être expiré."
+    "unlisted": "Cette voiture n'est plus dans nos annonces. L'offre a peut-être expiré.",
+    "previousPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante"
   },
   "compare": {
     "title": "Comparer les véhicules",

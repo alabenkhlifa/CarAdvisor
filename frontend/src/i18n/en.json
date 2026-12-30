@@ -107,7 +107,9 @@
     "features": "Features",
     "similar": "Similar cars",
     "notFound": "Car not found",
-    "unlisted": "This car is no longer in our listings. The ad may have expired."
+    "unlisted": "This car is no longer in our listings. The ad may have expired.",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo"
   },
   "compare": {
     "title": "Compare vehicles",

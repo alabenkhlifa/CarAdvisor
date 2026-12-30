@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useVehicle } from '../hooks/useVehicle';
 import PriceDisplay from '../components/vehicles/PriceDisplay';
+import PhotoSlider from '../components/vehicles/PhotoSlider';
 import SpecsGrid from '../components/vehicles/SpecsGrid';
 import BackLink from '../components/vehicles/BackLink';
 import Badge from '../components/ui/Badge';
@@ -26,7 +27,7 @@ export default function CarDetail() {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
   const { vehicle, loading, error } = useVehicle(Number(id));
-  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
   const { isFavorite, toggleFavorite } = useFavorites();
   const { selectedIds, toggleCompare } = useCompare();
   const name = vehicle ? carName(vehicle) : '';
@@ -61,7 +62,9 @@ export default function CarDetail() {
 
   const marketCode = vehicle.market?.code ?? 'tn';
   const gradient = gradients[vehicle.id % gradients.length];
-  const imageUrl = vehicle.imageUrl === failedImage ? null : vehicle.imageUrl;
+  const photos = [vehicle.imageUrl, ...vehicle.moreImageUrls].filter(
+    (photo): photo is string => !!photo && !failedPhotos.includes(photo),
+  );
 
   const featureKeys = vehicle.features
     ? Object.keys(vehicle.features).filter((k) => vehicle.features![k])
@@ -95,16 +98,16 @@ export default function CarDetail() {
         </p>
       )}
 
-      {/* Hero image */}
+      {/* Photos */}
       <div
-        className={`relative w-full aspect-[16/10] rounded-2xl overflow-hidden ${imageUrl ? 'bg-surface' : `bg-gradient-to-br ${gradient}`}`}
+        className={`relative w-full aspect-[16/10] rounded-2xl overflow-hidden ${photos.length > 0 ? 'bg-surface' : `bg-gradient-to-br ${gradient}`}`}
       >
-        {imageUrl ? (
-          <img
-            src={imageUrl}
-            alt={name}
-            className="absolute inset-0 w-full h-full object-contain"
-            onError={() => setFailedImage(imageUrl)}
+        {photos.length > 0 ? (
+          <PhotoSlider
+            key={vehicle.id}
+            photos={photos}
+            name={name}
+            onPhotoError={(photo) => setFailedPhotos((failed) => [...failed, photo])}
           />
         ) : (
           <div data-testid="car-placeholder" className="absolute inset-0 flex items-center justify-center">

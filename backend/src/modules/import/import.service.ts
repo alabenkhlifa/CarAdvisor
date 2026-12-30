@@ -119,6 +119,7 @@ export class ImportService {
             ? Object.fromEntries(row.features.map((f) => [f, true]))
             : null,
           imageUrl: row.imageUrl,
+          moreImageUrls: row.moreImageUrls ?? [],
           sourceUrl: row.sourceUrl,
           sourceId: row.sourceId,
           listedAt: row.listedAt,
