@@ -104,9 +104,23 @@ describe('body type filter', () => {
 
     await service.search({ market: 'tn', page: 1, limit: 9, bodyType: [BodyType.SUV, BodyType.SEDAN] });
 
-    expect(qb.andWhere).toHaveBeenCalledWith('model.bodyType IN (:...bodyTypes)', {
-      bodyTypes: ['suv', 'sedan'],
-    });
+    // The car's own type, or the model's for a car that has none
+    expect(qb.andWhere).toHaveBeenCalledWith(
+      'COALESCE(v."bodyType"::text, model."bodyType"::text) IN (:...bodyTypes)',
+      { bodyTypes: ['suv', 'sedan'] },
+    );
+  });
+
+  it("scores the car's own body type before the model's", () => {
+    const car = (id: number, bodyType: string | null) =>
+      ({ id, price: 1, fuelType: 'petrol', transmission: 'manual', bodyType, model: { bodyType: 'sedan' } }) as unknown as Vehicle;
+
+    const scored = new ScoringService().scoreVehicles(
+      [car(1, null), car(2, 'wagon')],
+      { bodyType: [BodyType.WAGON] },
+    );
+
+    expect(scored.map((v) => v.id)).toEqual([2, 1]);
   });
 });
 

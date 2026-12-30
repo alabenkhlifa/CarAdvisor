@@ -8,6 +8,7 @@ import { Market } from '../../entities/market.entity';
 import { CsvParserService, NormalizedCarRow } from './csv-parser.service';
 import { BrandMatcherService } from './brand-matcher.service';
 import { majorityBodyTypes, modelKey } from './body-type-majority';
+import { vehicleBodyType } from './vehicle-body-type';
 
 @Injectable()
 export class ImportService {
@@ -98,6 +99,7 @@ export class ImportService {
         const vehicleData = {
           modelId: model.id,
           marketId: market.id,
+          bodyType: vehicleBodyType(row, model.bodyType),
           trimName: row.trimName,
           year: validYear,
           condition: row.condition === 'new' ? VehicleCondition.NEW : VehicleCondition.USED,

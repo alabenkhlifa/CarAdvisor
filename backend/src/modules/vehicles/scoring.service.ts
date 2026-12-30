@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Vehicle } from '../../entities/vehicle.entity';
+import { bodyTypeOf } from '../../common/body-type';
 
 export interface RecommendPreferences {
   minPrice?: number;
@@ -117,7 +118,7 @@ export class ScoringService {
     if (!preferences.bodyType?.length) {
       return 80;
     }
-    const vehicleBodyType = vehicle.model?.bodyType;
+    const vehicleBodyType = bodyTypeOf(vehicle);
     if (!vehicleBodyType) {
       return 0;
     }

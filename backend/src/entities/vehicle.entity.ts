@@ -9,7 +9,7 @@ import {
   Index,
   Unique,
 } from 'typeorm';
-import { Model } from './model.entity';
+import { Model, BodyType } from './model.entity';
 import { Market } from './market.entity';
 
 export enum VehicleCondition {
@@ -37,6 +37,10 @@ export class Vehicle {
   @ManyToOne(() => Market, { eager: true })
   @JoinColumn({ name: 'marketId' })
   market!: Market;
+
+  /** Null on rows imported before cars had their own, then the model's applies */
+  @Column({ type: 'enum', enum: BodyType, nullable: true })
+  bodyType!: BodyType | null;
 
   @Column({ type: 'varchar', nullable: true })
   trimName!: string | null;

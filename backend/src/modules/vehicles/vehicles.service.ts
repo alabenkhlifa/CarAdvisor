@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In, SelectQueryBuilder } from 'typeorm';
 import { Vehicle } from '../../entities/vehicle.entity';
 import { Market } from '../../entities/market.entity';
+import { BODY_TYPE_SQL } from '../../common/body-type';
 import {
   SearchVehiclesDto,
   VehicleSortOption,
@@ -43,6 +44,7 @@ export class VehiclesService {
         'v.year',
         'v.fuelType',
         'v.transmission',
+        'v.bodyType',
         'model.id',
         'model.bodyType',
       ])
@@ -89,7 +91,7 @@ export class VehiclesService {
     }
 
     if (query.bodyType?.length) {
-      qb.andWhere('model.bodyType IN (:...bodyTypes)', { bodyTypes: query.bodyType });
+      qb.andWhere(`${BODY_TYPE_SQL} IN (:...bodyTypes)`, { bodyTypes: query.bodyType });
     }
 
     if (query.fuelType) {

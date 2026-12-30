@@ -47,7 +47,7 @@ export default function ComparisonTable({
   const rows: RowDef[] = [
     {
       label: t('vehicle.bodyType'),
-      getValue: (v) => v.model?.bodyType ?? '--',
+      getValue: (v) => v.bodyType ?? v.model?.bodyType ?? '--',
     },
     {
       label: t('vehicle.price'),

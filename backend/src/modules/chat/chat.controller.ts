@@ -20,6 +20,7 @@ import { buildSystemPrompt } from './prompts/system-prompt';
 import { Market } from '../../entities/market.entity';
 import { Vehicle } from '../../entities/vehicle.entity';
 import { CHAT_THROTTLE } from '../../config/throttle.config';
+import { BODY_TYPE_SQL, bodyTypeOf } from '../../common/body-type';
 
 @Controller('api/chat')
 @Throttle({ default: CHAT_THROTTLE })
@@ -243,7 +244,7 @@ export class ChatController {
 
     // Filter by body type
     if (intent.bodyType) {
-      qb.andWhere('model.bodyType = :bodyType', { bodyType: intent.bodyType });
+      qb.andWhere(`${BODY_TYPE_SQL} = :bodyType`, { bodyType: intent.bodyType });
     }
 
     // Filter by fuel type
@@ -299,7 +300,7 @@ export class ChatController {
       v.condition,
       v.fuelType,
       v.transmission,
-      v.model?.bodyType || '',
+      bodyTypeOf(v) || '',
     ];
     if (v.horsepower) parts.push(`${v.horsepower}hp`);
     if (v.mileageKm) parts.push(`${v.mileageKm.toLocaleString()}km`);

@@ -5,6 +5,7 @@ import { Brand } from '../../entities/brand.entity';
 import { Model } from '../../entities/model.entity';
 import { Vehicle } from '../../entities/vehicle.entity';
 import { Market } from '../../entities/market.entity';
+import { BODY_TYPE_SQL } from '../../common/body-type';
 
 export interface ModelFilter {
   condition?: string;
@@ -59,7 +60,7 @@ export class BrandsService {
       qb.andWhere('v.price <= :maxPrice', { maxPrice: filters.maxPrice });
     }
     if (filters.bodyType?.length) {
-      qb.andWhere('model."bodyType" IN (:...bodyTypes)', { bodyTypes: filters.bodyType });
+      qb.andWhere(`${BODY_TYPE_SQL} IN (:...bodyTypes)`, { bodyTypes: filters.bodyType });
     }
     if (filters.fuelType) {
       qb.andWhere('v."fuelType" = :fuelType', { fuelType: filters.fuelType });
@@ -117,7 +118,7 @@ export class BrandsService {
       qb.andWhere('v.price <= :maxPrice', { maxPrice: filters.maxPrice });
     }
     if (filters.bodyType?.length) {
-      qb.andWhere('model."bodyType" IN (:...bodyTypes)', { bodyTypes: filters.bodyType });
+      qb.andWhere(`${BODY_TYPE_SQL} IN (:...bodyTypes)`, { bodyTypes: filters.bodyType });
     }
     if (filters.fuelType) {
       qb.andWhere('v."fuelType" = :fuelType', { fuelType: filters.fuelType });

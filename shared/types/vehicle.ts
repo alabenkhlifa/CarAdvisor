@@ -1,4 +1,4 @@
-import { Model } from './brand';
+import { Model, BodyType } from './brand';
 import { Market } from './market';
 
 export type VehicleCondition = 'new' | 'used';
@@ -12,6 +12,8 @@ export interface Vehicle {
   model?: Model;
   marketId: number;
   market?: Market;
+  /** The car's own; when null the model's applies */
+  bodyType: BodyType | null;
   trimName: string | null;
   year: number | null;
   condition: VehicleCondition;

@@ -1,3 +1,5 @@
+import { bodyTypeOf } from '../../../common/body-type';
+
 export function buildRecommendationPrompt(
   vehicles: any[],
   preferences: any,
@@ -15,7 +17,7 @@ export function buildRecommendationPrompt(
     transmission: v.transmission,
     horsepower: v.horsepower,
     mileageKm: v.mileageKm,
-    bodyType: v.model?.bodyType,
+    bodyType: bodyTypeOf(v),
     score: v.score,
   }));
 
