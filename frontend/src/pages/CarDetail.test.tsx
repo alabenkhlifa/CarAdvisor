@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import CarDetail from './CarDetail';
 import { getVehicle } from '../services/vehicles.api';
@@ -44,7 +44,8 @@ describe('CarDetail', () => {
 
     const heading = await screen.findByRole('heading', { level: 1 });
     expect(heading.textContent).toBe('Wallyscar');
-    expect(document.title).toBe('Wallyscar · CarAdvisor');
+    // Set just after the heading appears
+    await waitFor(() => expect(document.title).toBe('Wallyscar · CarAdvisor'));
     expect(screen.getByText('fuelTypes.petrol')).toBeTruthy();
     expect(screen.queryByText('carDetail.unlisted')).toBeNull();
     expect(screen.getByText('home.transmissionManual')).toBeTruthy();
