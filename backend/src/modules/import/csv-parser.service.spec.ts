@@ -215,6 +215,25 @@ describe('CsvParserService', () => {
       expect(rows.map((r) => r.imageUrl)).toEqual(['https://photo/1', 'https://thumb/2']);
     });
 
+    it('links to the original ad, or to 9annas when its address is not known', () => {
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-')), '9annas.csv');
+      fs.writeFileSync(
+        file,
+        [
+          'id,brand,model,price_tnd,governorate,original_url',
+          '1,Kia,Rio,40000,Tunis,https://www.tayara.tn/item/abc/',
+          '2,Kia,Rio,40000,Tunis,',
+        ].join('\n'),
+      );
+
+      const rows = service.parseFile(file, 'tn_9annas');
+
+      expect(rows.map((r) => r.sourceUrl)).toEqual([
+        'https://www.tayara.tn/item/abc/',
+        'https://9annas.tn/details/tunis/auto-moto-1/kia-rio-2',
+      ]);
+    });
+
     it('reads when the ad was posted', () => {
       const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-')), '9annas.csv');
       fs.writeFileSync(

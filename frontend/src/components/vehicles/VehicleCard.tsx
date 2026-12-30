@@ -120,6 +120,12 @@ const ManualIcon = () => (
   </svg>
 );
 
+const originalSites: Record<string, string> = {
+  'tayara.tn': 'bg-red-600/90 text-white',
+  'automobile.tn': 'bg-blue-500/90 text-white',
+  'tunisie-annonce.com': 'bg-charcoal/80 text-white',
+};
+
 export default function VehicleCard({
   vehicle,
   isCompareSelected,
@@ -161,7 +167,13 @@ export default function VehicleCard({
 
   const sourceInfo = useMemo(() => {
     const sid = vehicle.sourceId ?? '';
-    if (sid.startsWith('tn-9annas')) return { label: '9annas.tn', color: 'bg-emerald-500/90 text-white' };
+    if (sid.startsWith('tn-9annas')) {
+      // 9annas collects ads from other sites, and the link goes to the original
+      const site = Object.keys(originalSites).find((name) => vehicle.sourceUrl?.includes(`//www.${name}/`));
+      return site
+        ? { label: site, color: originalSites[site] }
+        : { label: '9annas.tn', color: 'bg-emerald-500/90 text-white' };
+    }
     if (sid.startsWith('tn-used') || sid.startsWith('tn-new')) return { label: 'automobile.tn', color: 'bg-blue-500/90 text-white' };
     if (sid.startsWith('de-')) return { label: 'autoscout24.de', color: 'bg-amber-500/90 text-white' };
     try {

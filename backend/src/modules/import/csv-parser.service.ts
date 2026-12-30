@@ -222,7 +222,8 @@ export class CsvParserService {
       features: [],
       // 9annas deletes its thumbnails after a while; the original photos stay up.
       imageUrl: this.firstImage(row.images) || row.thumbnail || null,
-      sourceUrl: this.build9annasUrl(row),
+      // 9annas only collects ads from other sites
+      sourceUrl: row.original_url || this.build9annasUrl(row),
       listedAt: this.parseDate(row.listing_date),
     };
   }

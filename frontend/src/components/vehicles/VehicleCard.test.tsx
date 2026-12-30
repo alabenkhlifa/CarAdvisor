@@ -102,3 +102,37 @@ describe('VehicleCard posted date', () => {
     expect(screen.queryByText('vehicle.posted')).toBeNull();
   });
 });
+
+describe('VehicleCard source', () => {
+  it.each([
+    ['tn-9annas-1', 'https://www.tayara.tn/item/abc/', 'tayara.tn'],
+    ['tn-9annas-1', 'https://www.automobile.tn/fr/occasion/kia/rio/1', 'automobile.tn'],
+    ['tn-9annas-1', 'http://www.tunisie-annonce.com/DetailsAnnonceAuto.asp?cod_ann=1', 'tunisie-annonce.com'],
+    ['tn-9annas-1', 'https://9annas.tn/details/tunis/auto-moto-1/kia-rio-1', '9annas.tn'],
+    ['tn-new-1', 'https://www.automobile.tn/fr/neuf/kia/rio', 'automobile.tn'],
+  ])('%s at %s is from %s', (sourceId, sourceUrl, label) => {
+    const vehicle = {
+      id: 1,
+      condition: 'used',
+      price: 50000,
+      sourceId,
+      sourceUrl,
+      model: { name: 'Rio', brand: { name: 'Kia' } },
+    } as unknown as Vehicle;
+    render(
+      <MemoryRouter>
+        <VehicleCard
+          vehicle={vehicle}
+          isCompareSelected={false}
+          isAiSelected={false}
+          isFavorite={false}
+          onCompareToggle={() => {}}
+          onAiSelectToggle={() => {}}
+          onFavoriteToggle={() => {}}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText(label)).toBeTruthy();
+  });
+});
