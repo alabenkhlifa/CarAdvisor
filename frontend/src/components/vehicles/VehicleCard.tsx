@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Badge from '../ui/Badge';
 import { CATEGORIES, categorizeFeature } from '../../lib/featureCategory';
 import { CHAT_ENABLED } from '../../config/features';
-import { formatMileage, formatPrice } from '../../lib/format';
+import { formatDaysAgo, formatMileage, formatPrice } from '../../lib/format';
 import { carName } from '../../lib/carName';
 import { fuelLabel, transmissionLabel } from '../../lib/labels';
 import type { Vehicle } from '@shared/types';
@@ -326,11 +326,20 @@ export default function VehicleCard({
           )}
         </div>
 
-        {/* Mileage */}
-        {formattedMileage && (
-          <div className="flex items-center gap-1.5 text-sm text-charcoal/70 font-body">
-            <GaugeIcon />
-            {formattedMileage}
+        {/* Mileage + when the ad was posted */}
+        {(formattedMileage || vehicle.listedAt) && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-charcoal/70 font-body">
+            {formattedMileage && (
+              <span className="flex items-center gap-1.5">
+                <GaugeIcon />
+                {formattedMileage}
+              </span>
+            )}
+            {vehicle.listedAt && (
+              <time dateTime={vehicle.listedAt} className="text-xs text-warmgray">
+                {t('vehicle.posted', { when: formatDaysAgo(vehicle.listedAt, i18n?.language) })}
+              </time>
+            )}
           </div>
         )}
 

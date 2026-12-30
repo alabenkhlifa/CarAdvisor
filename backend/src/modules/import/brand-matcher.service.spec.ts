@@ -101,6 +101,16 @@ describe('BrandMatcherService', () => {
     expect(modelRepo.save).toHaveBeenCalledWith(expect.objectContaining({ id: 1, bodyType: 'suv' }));
   });
 
+  it('leaves an unknown fuel type out of the model', async () => {
+    const rows = [{ id: 1, brandId: 7, name: 'Golf 7', fuelTypes: ['petrol'], vehicles: 1 }];
+    const { matcher, modelRepo } = setup([], rows);
+    const brand = { id: 7 } as Brand;
+
+    await matcher.findOrCreateModel(brand, 'Golf 7', null, null);
+    expect(modelRepo.save).not.toHaveBeenCalled();
+    expect((await matcher.findOrCreateModel(brand, 'Golf 8', null, null)).fuelTypes).toEqual([]);
+  });
+
   it('makes a new model of unknown body type a sedan', async () => {
     const { matcher } = setup([]);
 

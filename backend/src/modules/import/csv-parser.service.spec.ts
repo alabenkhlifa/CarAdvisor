@@ -15,10 +15,16 @@ describe('CsvParserService', () => {
       ['gazole', 'diesel'],
       ['Electric', 'electric'],
       ['Électrique', 'electric'],
+      ['Electrique', 'electric'],
+      ['Hybride électrique', 'hybrid'],
       ['Hybride', 'hybrid'],
       ['GPL', 'lpg'],
       ['Essence', 'petrol'],
-      ['', 'petrol'],
+      ['ESS', 'petrol'],
+      ['Essence et Gaz LGP!!!!!!!', 'petrol'],
+      ['petrol', 'petrol'],
+      ['', null],
+      ['Dle', null],
     ])('%s -> %s', (input, expected) => {
       expect(parsePrivate('normalizeFuelType', input)).toBe(expected);
     });
@@ -157,6 +163,40 @@ describe('CsvParserService', () => {
   });
 
   describe('parseFile tn_9annas', () => {
+    it('reads when the ad was posted', () => {
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-')), '9annas.csv');
+      fs.writeFileSync(
+        file,
+        [
+          'id,brand,model,price_tnd,listing_date',
+          '1,Kia,Rio,40000,2026-12-07T15:31:23',
+          '2,Kia,Rio,40000,',
+          '3,Kia,Rio,40000,hier',
+        ].join('\n'),
+      );
+
+      const rows = service.parseFile(file, 'tn_9annas');
+
+      expect(rows.map((r) => r.listedAt)).toEqual([new Date('2026-12-07T15:31:23'), null, null]);
+    });
+
+    it('knows an electric-only model without its fuel type, and leaves other cars without one', () => {
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-')), '9annas.csv');
+      fs.writeFileSync(
+        file,
+        [
+          'id,brand,model,price_tnd,fuel_type',
+          '1,Mercedes-Benz,EQA,160000,',
+          '2,Mercedes-Benz,Classe A,90000,',
+          '3,Mercedes-Benz,Classe A,90000,Diesel',
+        ].join('\n'),
+      );
+
+      const rows = service.parseFile(file, 'tn_9annas');
+
+      expect(rows.map((r) => r.fuelType)).toEqual(['electric', null, 'diesel']);
+    });
+
     it('drops a recent car with an impossible price, unless the dealer feed sent it', () => {
       const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-9annas-')), '9annas.csv');
       fs.writeFileSync(

@@ -106,7 +106,8 @@
     "specs": "Caractéristiques",
     "features": "Équipements",
     "similar": "Voitures similaires",
-    "notFound": "Véhicule introuvable"
+    "notFound": "Véhicule introuvable",
+    "unlisted": "Cette voiture n'est plus dans nos annonces. L'offre a peut-être expiré."
   },
   "compare": {
     "title": "Comparer les véhicules",
@@ -141,7 +142,8 @@
     "viewDetails": "Voir les détails",
     "km": "km",
     "populaire": "Populaire",
-    "populaireHint": "Voiture populaire : fiscalité réduite"
+    "populaireHint": "Voiture populaire : fiscalité réduite",
+    "posted": "Publiée {{when}}"
   },
   "legal": {
     "privacy": {

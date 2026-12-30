@@ -97,7 +97,7 @@ export class ScoringService {
     if (!preferences.fuelType) {
       return 80;
     }
-    return vehicle.fuelType.toLowerCase() ===
+    return vehicle.fuelType?.toLowerCase() ===
       preferences.fuelType.toLowerCase()
       ? 100
       : 0;

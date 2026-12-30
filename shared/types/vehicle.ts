@@ -19,7 +19,8 @@ export interface Vehicle {
   condition: VehicleCondition;
   price: number;
   mileageKm: number | null;
-  fuelType: string;
+  /** null when the ad doesn't say */
+  fuelType: string | null;
   transmission: string;
   engineSize: string | null;
   horsepower: number | null;

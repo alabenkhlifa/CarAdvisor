@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 
 // A value without a translation is shown as the data has it
 
-export function fuelLabel(t: TFunction, fuel: string): string {
+export function fuelLabel(t: TFunction, fuel: string | null): string {
   if (!fuel) return '--';
   return t(`fuelTypes.${fuel.toLowerCase()}`, { defaultValue: fuel });
 }

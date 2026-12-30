@@ -89,6 +89,12 @@ export default function CarDetail() {
         }
       />
 
+      {!vehicle.isAvailable && (
+        <p role="status" className="rounded-2xl bg-peach px-5 py-4 text-sm font-medium text-charcoal font-body">
+          {t('carDetail.unlisted')}
+        </p>
+      )}
+
       {/* Hero image */}
       <div
         className={`relative w-full aspect-[16/10] rounded-2xl overflow-hidden ${imageUrl ? 'bg-surface' : `bg-gradient-to-br ${gradient}`}`}
@@ -131,30 +137,33 @@ export default function CarDetail() {
           )}
         </h1>
         <PriceDisplay price={vehicle.price} market={marketCode} />
-        <div className="flex flex-wrap gap-3 pt-2">
-          <ToggleButton
-            pressed={isFavorite(vehicle.id)}
-            onClick={() => toggleFavorite(vehicle.id)}
-            icon={
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill={isFavorite(vehicle.id) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
-              </svg>
-            }
-          >
-            {t('vehicle.favorite')}
-          </ToggleButton>
-          <ToggleButton
-            pressed={selectedIds.includes(vehicle.id)}
-            onClick={() => toggleCompare(vehicle.id)}
-            icon={
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d={selectedIds.includes(vehicle.id) ? 'M5 13l4 4L19 7' : 'M12 5v14M5 12h14'} />
-              </svg>
-            }
-          >
-            {t('vehicle.compare')}
-          </ToggleButton>
-        </div>
+        {/* Favorites and comparisons only show cars still listed */}
+        {vehicle.isAvailable && (
+          <div className="flex flex-wrap gap-3 pt-2">
+            <ToggleButton
+              pressed={isFavorite(vehicle.id)}
+              onClick={() => toggleFavorite(vehicle.id)}
+              icon={
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill={isFavorite(vehicle.id) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+                </svg>
+              }
+            >
+              {t('vehicle.favorite')}
+            </ToggleButton>
+            <ToggleButton
+              pressed={selectedIds.includes(vehicle.id)}
+              onClick={() => toggleCompare(vehicle.id)}
+              icon={
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={selectedIds.includes(vehicle.id) ? 'M5 13l4 4L19 7' : 'M12 5v14M5 12h14'} />
+                </svg>
+              }
+            >
+              {t('vehicle.compare')}
+            </ToggleButton>
+          </div>
+        )}
       </div>
 
       <CompareBar ids={selectedIds} />

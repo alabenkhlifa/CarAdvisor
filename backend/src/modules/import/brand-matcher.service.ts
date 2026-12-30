@@ -33,7 +33,7 @@ export class BrandMatcherService {
     brand: Brand,
     modelName: string,
     bodyType: BodyType | null,
-    fuelType: string,
+    fuelType: string | null,
   ): Promise<Model> {
     const matches = await this.modelRepo
       .createQueryBuilder('model')
@@ -47,12 +47,12 @@ export class BrandMatcherService {
         brandId: brand.id,
         name: modelName,
         bodyType: bodyType ?? BodyType.SEDAN,
-        fuelTypes: [fuelType],
+        fuelTypes: fuelType ? [fuelType] : [],
       });
       model = await this.modelRepo.save(model);
     } else {
       // Add fuel type if not already present
-      const newFuel = !model.fuelTypes.includes(fuelType);
+      const newFuel = !!fuelType && !model.fuelTypes.includes(fuelType);
       const newBodyType = !!bodyType && bodyType !== model.bodyType;
       if (newFuel) model.fuelTypes = [...model.fuelTypes, fuelType];
       if (newBodyType) model.bodyType = bodyType;

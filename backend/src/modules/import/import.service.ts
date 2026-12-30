@@ -121,6 +121,7 @@ export class ImportService {
           imageUrl: row.imageUrl,
           sourceUrl: row.sourceUrl,
           sourceId: row.sourceId,
+          listedAt: row.listedAt,
           isAvailable: true,
         };
 

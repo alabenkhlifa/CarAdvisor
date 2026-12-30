@@ -23,3 +23,14 @@ export function formatNumber(value: number, language = 'en'): string {
 export function formatMileage(km: number, language?: string): string {
   return `${formatNumber(km, language)} km`;
 }
+
+/** "yesterday", "3 days ago", "4 months ago"… in the given language */
+export function formatDaysAgo(date: string, language = 'en', now = new Date()): string {
+  const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.max(0, Math.round((midnight(now) - midnight(new Date(date))) / 86_400_000));
+  if (days < 30) return new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(-days, 'day');
+
+  const ago = new Intl.RelativeTimeFormat(language);
+  if (days < 365) return ago.format(-Math.min(11, Math.floor(days / 30)), 'month');
+  return ago.format(-Math.floor(days / 365), 'year');
+}

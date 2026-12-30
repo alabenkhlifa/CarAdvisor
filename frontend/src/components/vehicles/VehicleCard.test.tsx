@@ -67,3 +67,38 @@ describe('VehicleCard', () => {
     expect(screen.getByRole('button', { name: 'vehicle.favorite' }).getAttribute('aria-pressed')).toBe('true');
   });
 });
+
+describe('VehicleCard posted date', () => {
+  const card = (listedAt: string | null) =>
+    render(
+      <MemoryRouter>
+        <VehicleCard
+          vehicle={
+            {
+              id: 1,
+              condition: 'used',
+              price: 50000,
+              listedAt,
+              model: { name: 'Q3', brand: { name: 'Audi' } },
+            } as unknown as Vehicle
+          }
+          isCompareSelected={false}
+          isAiSelected={false}
+          isFavorite={false}
+          onCompareToggle={() => {}}
+          onAiSelectToggle={() => {}}
+          onFavoriteToggle={() => {}}
+        />
+      </MemoryRouter>,
+    );
+
+  it('tells when the ad was posted', () => {
+    card('2026-12-07T15:31:23.000Z');
+    expect(screen.getByText('vehicle.posted').getAttribute('datetime')).toBe('2026-12-07T15:31:23.000Z');
+  });
+
+  it('says nothing when the ad has no date', () => {
+    card(null);
+    expect(screen.queryByText('vehicle.posted')).toBeNull();
+  });
+});

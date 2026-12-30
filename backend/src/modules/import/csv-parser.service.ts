@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { parse } from 'csv-parse/sync';
 import * as fs from 'fs';
 import * as path from 'path';
+import { isElectricOnly } from './electric-models';
 import { isFakePrice } from './fake-price';
 import { BodyType } from '../../entities/model.entity';
 
@@ -15,7 +16,8 @@ export interface NormalizedCarRow {
   condition: 'new' | 'used';
   price: number;
   mileageKm: number | null;
-  fuelType: string;
+  /** null when the file doesn't say */
+  fuelType: string | null;
   transmission: string;
   engineSize: string | null;
   horsepower: number | null;
@@ -26,6 +28,8 @@ export interface NormalizedCarRow {
   features: string[];
   imageUrl: string | null;
   sourceUrl: string | null;
+  /** When the ad was posted; only 9annas tells */
+  listedAt: Date | null;
 }
 
 export type CsvFormat = 'de' | 'tn_used' | 'tn_new' | 'tn_9annas';
@@ -95,6 +99,7 @@ export class CsvParserService {
       features: this.mergeFeatureStrings(row.features, row.safety_features, row.comfort_features),
       imageUrl: row.image_url || null,
       sourceUrl: row.listing_url || null,
+      listedAt: null,
     };
   }
 
@@ -135,6 +140,7 @@ export class CsvParserService {
       ),
       imageUrl: row.image_url || null,
       sourceUrl: row.url || null,
+      listedAt: null,
     };
   }
 
@@ -169,6 +175,7 @@ export class CsvParserService {
       ),
       imageUrl: row.thumbnail || row.image_url || null,
       sourceUrl: row.url || null,
+      listedAt: null,
     };
   }
 
@@ -192,7 +199,9 @@ export class CsvParserService {
       condition: 'used',
       price,
       mileageKm,
-      fuelType: this.normalizeFuelType(row.fuel_type),
+      fuelType:
+        this.normalizeFuelType(row.fuel_type) ??
+        (isElectricOnly(row.brand, row.model || '') ? 'electric' : null),
       transmission: this.normalizeTransmission(row.transmission),
       engineSize: row.cylindree || null,
       // 9annas.tn only provides cv_fiscal (tax HP), NOT real horsepower.
@@ -204,6 +213,7 @@ export class CsvParserService {
       // 9annas deletes its thumbnails after a while; the original photos stay up.
       imageUrl: this.firstImage(row.images) || row.thumbnail || null,
       sourceUrl: this.build9annasUrl(row),
+      listedAt: this.parseDate(row.listing_date),
     };
   }
 
@@ -215,10 +225,17 @@ export class CsvParserService {
     return `https://9annas.tn/details/${locationSlug}/auto-moto-1/${titleSlug}-${row.id}`;
   }
 
+  private parseDate(raw: string | undefined): Date | null {
+    const date = new Date(raw ?? '');
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  private withoutAccents(value: string): string {
+    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
   private slugify(value: string): string {
-    return value
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+    return this.withoutAccents(value)
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
@@ -230,14 +247,17 @@ export class CsvParserService {
     return first || null;
   }
 
-  private normalizeFuelType(raw: string | undefined): string {
-    if (!raw) return 'petrol';
-    const lower = raw.toLowerCase().trim();
-    if (lower.includes('diesel') || lower === 'gazole') return 'diesel';
-    if (lower.includes('electric') || lower.includes('électrique')) return 'electric';
-    if (lower.includes('hybrid') || lower.includes('hybride')) return 'hybrid';
-    if (lower.includes('lpg') || lower.includes('gpl')) return 'lpg';
-    return 'petrol';
+  private normalizeFuelType(raw: string | undefined): string | null {
+    // Some files write "Electrique", others "Électrique"
+    const lower = this.withoutAccents(raw ?? '').toLowerCase().trim();
+    const has = (...words: string[]) => words.some((word) => lower.includes(word));
+
+    if (has('diesel', 'gazole')) return 'diesel';
+    if (has('hybrid')) return 'hybrid';
+    if (has('electri')) return 'electric';
+    if (has('lpg', 'gpl')) return 'lpg';
+    if (has('essence', 'petrol') || /^ess\b/.test(lower)) return 'petrol';
+    return null;
   }
 
   private normalizeTransmission(raw: string | undefined): string {

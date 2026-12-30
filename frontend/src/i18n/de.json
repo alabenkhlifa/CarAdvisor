@@ -106,7 +106,8 @@
     "specs": "Technische Daten",
     "features": "Ausstattung",
     "similar": "Ähnliche Autos",
-    "notFound": "Fahrzeug nicht gefunden"
+    "notFound": "Fahrzeug nicht gefunden",
+    "unlisted": "Dieses Auto ist nicht mehr in unseren Anzeigen. Das Angebot ist möglicherweise abgelaufen."
   },
   "compare": {
     "title": "Fahrzeuge vergleichen",
@@ -141,7 +142,8 @@
     "viewDetails": "Details ansehen",
     "km": "km",
     "populaire": "Populaire",
-    "populaireHint": "Voiture populaire: ermäßigte Steuer"
+    "populaireHint": "Voiture populaire: ermäßigte Steuer",
+    "posted": "Inseriert {{when}}"
   },
   "legal": {
     "privacy": {

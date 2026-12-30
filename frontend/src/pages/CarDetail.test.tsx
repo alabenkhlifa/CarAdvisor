@@ -11,6 +11,7 @@ const car = {
   id: 5,
   condition: 'used',
   price: 50000,
+  isAvailable: true,
   year: 2020,
   mileageKm: 32000,
   fuelType: 'petrol',
@@ -45,6 +46,7 @@ describe('CarDetail', () => {
     expect(heading.textContent).toBe('Wallyscar');
     expect(document.title).toBe('Wallyscar · CarAdvisor');
     expect(screen.getByText('fuelTypes.petrol')).toBeTruthy();
+    expect(screen.queryByText('carDetail.unlisted')).toBeNull();
     expect(screen.getByText('home.transmissionManual')).toBeTruthy();
   });
 
@@ -62,6 +64,16 @@ describe('CarDetail', () => {
     expect(compare.getAttribute('aria-pressed')).toBe('true');
     expect(localStorage.getItem('ca_favorites')).toBe('[5]');
     expect(sessionStorage.getItem('ca_compare')).toBe('[5]');
+  });
+
+  it('says when a car is no longer listed, and no longer offers to save or compare it', async () => {
+    vi.mocked(getVehicle).mockResolvedValue({ ...car, isAvailable: false } as never);
+
+    open();
+
+    expect(await screen.findByText('carDetail.unlisted')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'vehicle.favorite' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'vehicle.compare' })).toBeNull();
   });
 
   it.each([

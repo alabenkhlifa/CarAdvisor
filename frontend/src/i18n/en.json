@@ -106,7 +106,8 @@
     "specs": "Specifications",
     "features": "Features",
     "similar": "Similar cars",
-    "notFound": "Car not found"
+    "notFound": "Car not found",
+    "unlisted": "This car is no longer in our listings. The ad may have expired."
   },
   "compare": {
     "title": "Compare vehicles",
@@ -141,7 +142,8 @@
     "viewDetails": "View details",
     "km": "km",
     "populaire": "Populaire",
-    "populaireHint": "\"Populaire\" car: reduced tax"
+    "populaireHint": "\"Populaire\" car: reduced tax",
+    "posted": "Posted {{when}}"
   },
   "legal": {
     "privacy": {
