@@ -47,8 +47,8 @@ export class VehiclesController {
     const searchQuery = {
       market: body.market,
       condition: body.condition === 'both' ? undefined : body.condition,
-      minPrice: body.minPrice,
-      maxPrice: body.maxPrice,
+      minPrice: body.openMin ? undefined : body.minPrice,
+      maxPrice: body.openMax ? undefined : body.maxPrice,
       bodyType: body.bodyType,
       fuelType: body.fuelType,
       transmission: body.transmission,
@@ -71,6 +71,8 @@ export class VehiclesController {
     const scored = this.scoringService.scoreVehicles(matches, {
       minPrice: body.minPrice,
       maxPrice: body.maxPrice,
+      openMin: body.openMin,
+      openMax: body.openMax,
       fuelType: body.fuelType,
       transmission: body.transmission,
       bodyType: body.bodyType,

@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsInt, IsEnum, Min, Max } from 'class-validator';
+import { IsString, IsOptional, IsInt, IsEnum, IsBoolean, Min, Max } from 'class-validator';
 import { Type } from 'class-transformer';
 import { IsBodyTypes } from './body-types';
 import { BodyType } from '../../../entities/model.entity';
@@ -19,6 +19,15 @@ export class RecommendDto {
   @IsInt()
   @Min(0)
   maxPrice?: number;
+
+  /** No limit on that side; minPrice and maxPrice then only serve for scoring */
+  @IsOptional()
+  @IsBoolean()
+  openMin?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  openMax?: boolean;
 
   @IsOptional()
   @IsString()

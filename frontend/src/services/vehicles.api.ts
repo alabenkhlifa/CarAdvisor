@@ -40,6 +40,8 @@ export interface RecommendRequest {
   market: string;
   minPrice?: number;
   maxPrice?: number;
+  openMin?: boolean;
+  openMax?: boolean;
   condition?: string;
   bodyType?: string[];
   fuelType?: string;

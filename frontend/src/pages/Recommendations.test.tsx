@@ -96,6 +96,37 @@ describe('Recommendations filters', () => {
     expect(vi.mocked(getModels).mock.calls.slice(-1)[0][1]?.bodyType).toEqual([]);
   });
 
+  it.each([
+    [undefined, {}, {}],
+    [
+      [10000, 200000],
+      { minPrice: 10000, maxPrice: 200000, openMin: true, openMax: true },
+      {},
+    ],
+    [
+      [20000, 200000],
+      { minPrice: 20000, maxPrice: 200000, openMin: false, openMax: true },
+      { minPrice: 20000 },
+    ],
+    [
+      [10000, 90000],
+      { minPrice: 10000, maxPrice: 90000, openMin: true, openMax: false },
+      { maxPrice: 90000 },
+    ],
+  ])('limits only the sides moved off the ends: %j', async (budget, recommend, lists) => {
+    if (budget) localStorage.setItem('ca_preferences', JSON.stringify({ budgets: { tn: budget } }));
+
+    openApp('/recommendations');
+    await screen.findByText('Audi Q3');
+
+    const { minPrice, maxPrice, openMin, openMax } = lastRequest();
+    expect(JSON.parse(JSON.stringify({ minPrice, maxPrice, openMin, openMax }))).toEqual(recommend);
+    const listed = vi.mocked(getBrands).mock.calls.slice(-1)[0][1]!;
+    expect(
+      JSON.parse(JSON.stringify({ minPrice: listed.minPrice, maxPrice: listed.maxPrice })),
+    ).toEqual(lists);
+  });
+
   it('shows a plain message when there are too many requests', async () => {
     vi.mocked(recommendVehicles).mockRejectedValue(
       Object.assign(new Error('Request failed with status code 429'), { response: { status: 429 } }),

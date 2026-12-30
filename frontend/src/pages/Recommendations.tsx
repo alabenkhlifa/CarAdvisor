@@ -15,6 +15,7 @@ import { getBrands, getModels } from '../services/brands.api';
 import { usePreferences, type Preferences } from '../store/usePreferences';
 import { CHAT_ENABLED } from '../config/features';
 import { appliedBodyTypes } from '../config/bodyTypes';
+import { budgetLimits } from '../config/budget';
 import type { Brand, Model } from '@shared/types';
 
 const sortOptions = [
@@ -84,11 +85,9 @@ export default function Recommendations() {
     if (!market) return;
     let cancelled = false;
     const prefs: Preferences = JSON.parse(prefsKey);
-    const [minPrice, maxPrice] = prefs.budgets[market] ?? [];
     getBrands(market, {
       condition: prefs.condition === 'both' ? undefined : (prefs.condition ?? undefined),
-      minPrice,
-      maxPrice,
+      ...budgetLimits(market, prefs.budgets[market]),
       bodyType: appliedBodyTypes(market, prefs.bodyTypes),
       fuelType: prefs.fuelType ?? undefined,
       transmission: prefs.transmission ?? undefined,
@@ -103,12 +102,10 @@ export default function Recommendations() {
     if (!brandId || !market) return;
     let cancelled = false;
     const prefs: Preferences = JSON.parse(prefsKey);
-    const [minPrice, maxPrice] = prefs.budgets[market] ?? [];
     getModels(brandId, {
       market,
       condition: prefs.condition === 'both' ? undefined : (prefs.condition ?? undefined),
-      minPrice,
-      maxPrice,
+      ...budgetLimits(market, prefs.budgets[market]),
       bodyType: appliedBodyTypes(market, prefs.bodyTypes),
       fuelType: prefs.fuelType ?? undefined,
       transmission: prefs.transmission ?? undefined,

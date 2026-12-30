@@ -3,8 +3,13 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Home from './Home';
 
+// Keeps the values put into a text, so that prices can be asserted
+const { t } = vi.hoisted(() => ({
+  t: (key: string, values?: object) => (values ? `${key} ${Object.values(values).join(' ')}` : key),
+}));
+
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({ t }),
 }));
 
 function openHome(market: string) {
@@ -36,8 +41,8 @@ describe('Home budget', () => {
 
     openHome('de');
 
-    expect(screen.getByText('5,000 €')).toBeTruthy();
-    expect(screen.getByText('80,000 €')).toBeTruthy();
+    expect(screen.getByText('home.priceOrLess 5,000 €')).toBeTruthy();
+    expect(screen.getByText('home.priceOrMore 80,000 €')).toBeTruthy();
   });
 
   it('remembers the budget of each market', () => {
@@ -59,7 +64,7 @@ describe('Home budget', () => {
 
     openHome('de');
 
-    expect(screen.getByText('80,000 €')).toBeTruthy();
+    expect(screen.getByText('home.priceOrMore 80,000 €')).toBeTruthy();
   });
 
   it('keeps a saved budget within the slider range', () => {
@@ -67,8 +72,8 @@ describe('Home budget', () => {
 
     openHome('de');
 
-    expect(screen.getByText('5,000 €')).toBeTruthy();
-    expect(screen.getByText('80,000 €')).toBeTruthy();
+    expect(screen.getByText('home.priceOrLess 5,000 €')).toBeTruthy();
+    expect(screen.getByText('home.priceOrMore 80,000 €')).toBeTruthy();
   });
 });
 
@@ -124,5 +129,25 @@ describe('Home pickup', () => {
 
     openHome('tn');
     expect(pickup()!.className).toContain('bg-peach');
+  });
+});
+
+describe('Home budget ends', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  const slider = (name: string) => screen.getByRole('slider', { name });
+
+  it('says that the ends have no limit, in words a screen reader repeats', () => {
+    openHome('tn');
+
+    expect(screen.getByText('home.priceOrMore 200,000 TND')).toBeTruthy();
+    expect(slider('home.budgetMin').getAttribute('aria-valuetext')).toBe('home.priceOrLess 10,000 TND');
+    expect(slider('home.budgetMax').getAttribute('aria-valuetext')).toBe('home.priceOrMore 200,000 TND');
+
+    fireEvent.change(slider('home.budgetMax'), { target: { value: '100000' } });
+    expect(slider('home.budgetMax').getAttribute('aria-valuetext')).toBe('100,000 TND');
+    expect(screen.getByText('100,000 TND')).toBeTruthy();
   });
 });

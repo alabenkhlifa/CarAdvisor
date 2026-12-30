@@ -146,3 +146,57 @@ describe('cars by id', () => {
     expect(await errors(['a'])).toBe(1);
   });
 });
+
+describe('open-ended budget', () => {
+  const car = (id: number, price: number, year = 2020) =>
+    ({ id, price, year, fuelType: 'petrol', transmission: 'manual', model: {} }) as unknown as Vehicle;
+  const scores = (cars: Vehicle[], open: { openMin?: boolean; openMax?: boolean }) =>
+    Object.fromEntries(
+      new ScoringService()
+        .scoreVehicles(cars, { minPrice: 10000, maxPrice: 200000, ...open })
+        .map((v) => [v.id, v.score]),
+    );
+  const cars = [car(1, 500), car(2, 10000), car(3, 105000), car(4, 200000), car(5, 900000)];
+
+  it('scores a car beyond an open end like one exactly at that end', () => {
+    const open = scores(cars, { openMin: true, openMax: true });
+    const closed = scores(cars, {});
+
+    expect(open[1]).toBe(open[2]);
+    expect(open[5]).toBe(open[4]);
+    // Cars inside the range score as before
+    expect([open[2], open[3], open[4]]).toEqual([closed[2], closed[3], closed[4]]);
+    expect(open[1]).toBeGreaterThan(closed[1]);
+  });
+
+  it('opens each end on its own', () => {
+    const onlyTop = scores(cars, { openMax: true });
+
+    expect(onlyTop[5]).toBe(onlyTop[4]);
+    expect(onlyTop[1]).toBeLessThan(onlyTop[2]);
+  });
+
+  it.each([undefined, VehicleSortOption.PRICE_ASC])(
+    'does not filter on an open end (sort %s)',
+    async (sort) => {
+      const search = jest.fn().mockResolvedValue({ data: [] });
+      const findAllMatching = jest.fn().mockResolvedValue([]);
+      const controller = new VehiclesController(
+        { search, findAllMatching, findInOrder: jest.fn().mockResolvedValue([]) } as unknown as VehiclesService,
+        new ScoringService(),
+      );
+      const request = { market: 'tn', page: 1, limit: 9, sort, minPrice: 10000, maxPrice: 200000 };
+      const query = () => (sort ? search : findAllMatching).mock.calls.slice(-1)[0][0];
+
+      await controller.recommend({ ...request, openMax: true } as RecommendDto);
+      expect(query()).toMatchObject({ minPrice: 10000, maxPrice: undefined });
+
+      await controller.recommend({ ...request, openMin: true } as RecommendDto);
+      expect(query()).toMatchObject({ minPrice: undefined, maxPrice: 200000 });
+
+      // Callers that send no flags keep hard limits
+      await controller.recommend(request as RecommendDto);
+      expect(query()).toMatchObject({ minPrice: 10000, maxPrice: 200000 });
+    },
+  );
+});

@@ -4,9 +4,14 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Header from './Header';
 import Home from '../../pages/Home';
 
+// Keeps the values put into a text, so that prices can be asserted
+const { t } = vi.hoisted(() => ({
+  t: (key: string, values?: object) => (values ? `${key} ${Object.values(values).join(' ')}` : key),
+}));
+
 vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
-  useTranslation: () => ({ t: (key: string) => key, i18n: { changeLanguage: () => {} } }),
+  useTranslation: () => ({ t, i18n: { changeLanguage: () => {} } }),
 }));
 
 function openApp(path: string) {
@@ -45,8 +50,8 @@ describe('Header market dropdown', () => {
 
     expect(marketButton().textContent).toContain('landing.germany');
     expect(localStorage.getItem('ca_market')).toBe('de');
-    expect(screen.getByText('5,000 €')).toBeTruthy();
-    expect(screen.getByText('80,000 €')).toBeTruthy();
+    expect(screen.getByText('home.priceOrLess 5,000 €')).toBeTruthy();
+    expect(screen.getByText('home.priceOrMore 80,000 €')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'bodyTypes.suv' }).className).toContain('bg-peach');
   });
 
@@ -57,7 +62,7 @@ describe('Header market dropdown', () => {
     chooseGermany();
 
     expect(screen.queryByText('car page')).toBeNull();
-    expect(screen.getByText('80,000 €')).toBeTruthy();
+    expect(screen.getByText('home.priceOrMore 80,000 €')).toBeTruthy();
   });
 
   it('links to the favourites, from wider screens only', () => {

@@ -7,27 +7,13 @@ import type { BodyType } from '@shared/types';
 import RangeSlider from '../components/ui/RangeSlider';
 import Button from '../components/ui/Button';
 import { offeredBodyTypes } from '../config/bodyTypes';
+import { budgetRanges } from '../config/budget';
 
 const fuelTypes = ['petrol', 'diesel', 'hybrid', 'electric'] as const;
 const conditions = ['new', 'used', 'both'] as const;
 const transmissions = ['manual', 'automatic', 'any'] as const;
 
-const marketConfig: Record<string, { min: number; max: number; step: number; currency: string; format: (v: number) => string }> = {
-  tn: {
-    min: 10000,
-    max: 200000,
-    step: 5000,
-    currency: 'TND',
-    format: (v: number) => `${v.toLocaleString('en')} TND`,
-  },
-  de: {
-    min: 5000,
-    max: 80000,
-    step: 1000,
-    currency: 'EUR',
-    format: (v: number) => `${v.toLocaleString('en')} \u20AC`,
-  },
-};
+const currencies: Record<string, string> = { tn: 'TND', de: '\u20AC' };
 
 const marketFlags: Record<string, string> = {
   tn: '\u{1F1F9}\u{1F1F3}',
@@ -47,7 +33,7 @@ export default function Home() {
     }
   }, [market, navigate]);
 
-  const config = marketConfig[market || 'tn'];
+  const config = budgetRanges[market || 'tn'];
 
   // Local form state
   const [budgets, setBudgets] = useState(preferences.budgets);
@@ -75,6 +61,15 @@ export default function Home() {
     Math.max(savedMin, config.min),
     Math.min(savedMax, config.max),
   ];
+
+  // The ends of the slider are open: there is no limit beyond them
+  const formatPrice = (value: number) => {
+    const amount = value.toLocaleString('en');
+    const currency = currencies[market];
+    if (value >= config.max) return t('home.priceOrMore', { amount, currency });
+    const price = `${amount} ${currency}`;
+    return value <= config.min ? t('home.priceOrLess', { price }) : price;
+  };
 
   const handleSubmit = () => {
     setPreferences({
@@ -113,7 +108,9 @@ export default function Home() {
             step={config.step}
             value={budget}
             onChange={(value) => setBudgets((prev) => ({ ...prev, [market]: value }))}
-            formatLabel={config.format}
+            formatLabel={formatPrice}
+            minLabel={t('home.budgetMin')}
+            maxLabel={t('home.budgetMax')}
           />
         </section>
 

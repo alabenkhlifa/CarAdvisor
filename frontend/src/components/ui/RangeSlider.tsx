@@ -7,6 +7,9 @@ interface RangeSliderProps {
   onChange: (value: [number, number]) => void;
   step?: number;
   formatLabel?: (value: number) => string;
+  /** Accessible names of the two handles */
+  minLabel?: string;
+  maxLabel?: string;
 }
 
 export default function RangeSlider({
@@ -16,6 +19,8 @@ export default function RangeSlider({
   onChange,
   step = 1,
   formatLabel = (v) => String(v),
+  minLabel,
+  maxLabel,
 }: RangeSliderProps) {
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -44,10 +49,10 @@ export default function RangeSlider({
   return (
     <div className="w-full">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-sm font-medium text-charcoal bg-peach px-3 py-1 rounded-full">
+        <span className="text-sm font-medium text-charcoal bg-peach px-3 py-1 rounded-full whitespace-nowrap">
           {formatLabel(minVal)}
         </span>
-        <span className="text-sm font-medium text-charcoal bg-peach px-3 py-1 rounded-full">
+        <span className="text-sm font-medium text-charcoal bg-peach px-3 py-1 rounded-full whitespace-nowrap">
           {formatLabel(maxVal)}
         </span>
       </div>
@@ -72,6 +77,8 @@ export default function RangeSlider({
           max={max}
           step={step}
           value={minVal}
+          aria-label={minLabel}
+          aria-valuetext={formatLabel(minVal)}
           onChange={handleMinChange}
           className="range-thumb absolute top-0 w-full h-6 appearance-none bg-transparent pointer-events-none"
           style={{ zIndex: minVal > max - step * 2 ? 5 : 3 }}
@@ -84,6 +91,8 @@ export default function RangeSlider({
           max={max}
           step={step}
           value={maxVal}
+          aria-label={maxLabel}
+          aria-valuetext={formatLabel(maxVal)}
           onChange={handleMaxChange}
           className="range-thumb absolute top-0 w-full h-6 appearance-none bg-transparent pointer-events-none"
           style={{ zIndex: 4 }}

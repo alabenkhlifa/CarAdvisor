@@ -5,6 +5,8 @@ import { bodyTypeOf } from '../../common/body-type';
 export interface RecommendPreferences {
   minPrice?: number;
   maxPrice?: number;
+  openMin?: boolean;
+  openMax?: boolean;
   fuelType?: string;
   transmission?: string;
   bodyType?: string[];
@@ -66,7 +68,10 @@ export class ScoringService {
 
     const min = minPrice ?? 0;
     const max = maxPrice ?? min * 3;
-    const price = Number(vehicle.price);
+    // Beyond an open end a car counts as one exactly at that end
+    let price = Number(vehicle.price);
+    if (preferences.openMin) price = Math.max(price, min);
+    if (preferences.openMax) price = Math.min(price, max);
 
     if (price < min || price > max) {
       return 0;
