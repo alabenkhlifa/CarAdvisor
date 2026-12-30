@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import type { BodyType } from '@shared/types';
 
 export interface Preferences {
@@ -20,9 +20,13 @@ const defaultPreferences: Preferences = {
   transmission: null,
 };
 
-function readFromStorage(): Preferences {
+// Shared by every usePreferences() so the results page's chips and lists agree
+const listeners = new Set<() => void>();
+let cachedRaw: string | null = null;
+let cached = defaultPreferences;
+
+function parse(raw: string | null): Preferences {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       // Visitors from before several types could be chosen have a single `bodyType`
       const { bodyType, ...saved } = JSON.parse(raw);
@@ -34,20 +38,38 @@ function readFromStorage(): Preferences {
   return defaultPreferences;
 }
 
+/** Returns the same object until the stored value changes, as React requires */
+function readFromStorage(): Preferences {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cached = parse(raw);
+  }
+  return cached;
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function notify() {
+  listeners.forEach((listener) => listener());
+}
+
 export function usePreferences() {
-  const [preferences, setPreferencesState] = useState<Preferences>(readFromStorage);
+  const preferences = useSyncExternalStore(subscribe, readFromStorage);
 
   const setPreferences = useCallback((value: Partial<Preferences>) => {
-    setPreferencesState((prev) => {
-      const next = { ...prev, ...value };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return next;
-    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...readFromStorage(), ...value }));
+    notify();
   }, []);
 
   const clearPreferences = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
-    setPreferencesState(defaultPreferences);
+    notify();
   }, []);
 
   return { preferences, setPreferences, clearPreferences };

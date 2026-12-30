@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { getVehicle } from '../services/vehicles.api';
+import { errorKey } from '../lib/errorKey';
 import type { Vehicle } from '@shared/types';
 
 export function useVehicle(id: number) {
@@ -21,9 +22,8 @@ export function useVehicle(id: number) {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : 'Failed to fetch vehicle',
-          );
+          const status = (err as { response?: { status?: number } })?.response?.status;
+          setError(status === 404 ? 'carDetail.notFound' : errorKey(err));
         }
       } finally {
         if (!cancelled) {

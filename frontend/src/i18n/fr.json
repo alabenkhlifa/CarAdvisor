@@ -6,7 +6,7 @@
     "selectMarket": "Choisissez votre marché",
     "tunisia": "Tunisie",
     "germany": "Allemagne",
-    "tunisiaDesc": "Voitures neuves et d'occasion en TND",
+    "tunisiaDesc": "Voitures neuves et d'occasion en DT",
     "germanyDesc": "Voitures d'occasion en EUR",
     "poweredBy": "propulsé par l'IA"
   },
@@ -17,7 +17,6 @@
     "budgetMin": "Prix minimum",
     "budgetMax": "Prix maximum",
     "priceOrLess": "{{price}} ou moins",
-    "priceOrMore": "{{amount}}+ {{currency}}",
     "condition": "État",
     "conditionNew": "Neuve",
     "conditionUsed": "Occasion",
@@ -44,7 +43,8 @@
     "petrol": "Essence",
     "diesel": "Diesel",
     "hybrid": "Hybride",
-    "electric": "Électrique"
+    "electric": "Électrique",
+    "lpg": "GPL"
   },
   "common": {
     "language": "Langue",
@@ -95,19 +95,24 @@
     "allBrands": "Toutes les marques",
     "allModels": "Tous les modèles",
     "prev": "Précédent",
-    "next": "Suivant"
+    "next": "Suivant",
+    "carCount_one": "{{formatted}} voiture",
+    "carCount_other": "{{formatted}} voitures",
+    "modelUnspecified": "Modèle non précisé"
   },
   "carDetail": {
     "viewListing": "Voir l'annonce originale",
     "backToResults": "Retour aux résultats",
     "specs": "Caractéristiques",
     "features": "Équipements",
-    "similar": "Voitures similaires"
+    "similar": "Voitures similaires",
+    "notFound": "Véhicule introuvable"
   },
   "compare": {
     "title": "Comparer les véhicules",
     "remove": "Retirer",
-    "vs": "Spécification"
+    "vs": "Spécification",
+    "limit": "Vous pouvez comparer jusqu'à {{count}} voitures. Retirez-en une d'abord."
   },
   "chat": {
     "title": "Assistant IA",
@@ -134,7 +139,9 @@
     "compare": "Comparer",
     "favorite": "Favori",
     "viewDetails": "Voir les détails",
-    "km": "km"
+    "km": "km",
+    "populaire": "Populaire",
+    "populaireHint": "Voiture populaire : fiscalité réduite"
   },
   "legal": {
     "privacy": {
@@ -171,5 +178,34 @@
       "liabilityBody": "CarAdvisor est fourni « en l'état » sans garantie. Nous ne sommes pas partie aux transactions entre vous et un vendeur.",
       "lastUpdated": "Dernière mise à jour : {{date}}"
     }
+  },
+  "filters": {
+    "minPrice": "Dès {{price}}",
+    "maxPrice": "Jusqu'à {{price}}",
+    "remove": "Retirer le filtre : {{filter}}"
+  },
+  "units": {
+    "horsepower": "{{value}} ch",
+    "fiscalPower": "{{value}} CV"
+  },
+  "featureCategories": {
+    "safety": "Sécurité",
+    "lighting": "Éclairage",
+    "assistance": "Aides à la conduite",
+    "infotainment": "Multimédia",
+    "comfort": "Confort",
+    "convenience": "Commodités",
+    "exterior": "Extérieur et style",
+    "performance": "Performance",
+    "other": "Autres"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "back": "Retour à l'accueil"
+  },
+  "crash": {
+    "title": "Une erreur s'est produite",
+    "text": "Une erreur inattendue s'est produite. Essayez de recharger la page.",
+    "reload": "Recharger la page"
   }
 }

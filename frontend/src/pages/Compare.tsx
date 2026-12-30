@@ -5,6 +5,8 @@ import { compareVehicles } from '../services/vehicles.api';
 import ComparisonTable from '../components/vehicles/ComparisonTable';
 import BackLink from '../components/vehicles/BackLink';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import { errorKey } from '../lib/errorKey';
+import { removeFromCompare } from '../store/useCompare';
 import type { Vehicle } from '@shared/types';
 
 export default function Compare() {
@@ -42,9 +44,7 @@ export default function Compare() {
         if (!cancelled) setVehicles(data);
       } catch (err) {
         if (!cancelled)
-          setError(
-            err instanceof Error ? err.message : 'Failed to load comparison',
-          );
+          setError(errorKey(err));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -58,6 +58,7 @@ export default function Compare() {
 
   const handleRemove = useCallback(
     (id: number) => {
+      removeFromCompare(id);
       const remaining = ids.filter((v) => v !== id);
       if (remaining.length < 2) {
         if (state?.from) navigate(-1);
@@ -81,7 +82,7 @@ export default function Compare() {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
-        <p className="text-warmgray font-body">{error}</p>
+        <p className="text-warmgray font-body">{t(error)}</p>
         <BackLink className="text-terracotta hover:text-terracotta-hover font-body font-medium transition-colors" />
       </div>
     );
@@ -99,7 +100,7 @@ export default function Compare() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto md:px-4 py-8 space-y-6">
       {/* Header */}
       <div>
         <BackLink

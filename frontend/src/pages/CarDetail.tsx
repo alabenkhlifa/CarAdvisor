@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useVehicle } from '../hooks/useVehicle';
@@ -8,6 +8,11 @@ import BackLink from '../components/vehicles/BackLink';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import ToggleButton from '../components/ui/ToggleButton';
+import CompareBar from '../components/vehicles/CompareBar';
+import { useFavorites } from '../store/useFavorites';
+import { useCompare } from '../store/useCompare';
+import { carName } from '../lib/carName';
 import { groupFeatures } from '../lib/featureCategory';
 
 const gradients = [
@@ -22,6 +27,18 @@ export default function CarDetail() {
   const { t } = useTranslation();
   const { vehicle, loading, error } = useVehicle(Number(id));
   const [failedImage, setFailedImage] = useState<string | null>(null);
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const { selectedIds, toggleCompare } = useCompare();
+  const name = vehicle ? carName(vehicle) : '';
+
+  useEffect(() => {
+    if (!name) return;
+    const previous = document.title;
+    document.title = `${name} · CarAdvisor`;
+    return () => {
+      document.title = previous;
+    };
+  }, [name]);
 
   if (loading) {
     return (
@@ -35,15 +52,13 @@ export default function CarDetail() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
         <p className="text-warmgray font-body">
-          {error ?? 'Vehicle not found'}
+          {t(error ?? 'carDetail.notFound')}
         </p>
         <BackLink className="text-terracotta hover:text-terracotta-hover font-body font-medium transition-colors" />
       </div>
     );
   }
 
-  const brandName = vehicle.model?.brand?.name ?? '';
-  const modelName = vehicle.model?.name ?? '';
   const marketCode = vehicle.market?.code ?? 'tn';
   const gradient = gradients[vehicle.id % gradients.length];
   const imageUrl = vehicle.imageUrl === failedImage ? null : vehicle.imageUrl;
@@ -81,7 +96,7 @@ export default function CarDetail() {
         {imageUrl ? (
           <img
             src={imageUrl}
-            alt={`${brandName} ${modelName}`}
+            alt={name}
             className="absolute inset-0 w-full h-full object-contain"
             onError={() => setFailedImage(imageUrl)}
           />
@@ -110,13 +125,39 @@ export default function CarDetail() {
       {/* Title + Price */}
       <div className="space-y-2">
         <h1 className="font-display text-3xl sm:text-4xl text-charcoal">
-          {brandName} {modelName}
+          {name}
           {vehicle.trimName && (
             <span className="text-warmgray"> {vehicle.trimName}</span>
           )}
         </h1>
         <PriceDisplay price={vehicle.price} market={marketCode} />
+        <div className="flex flex-wrap gap-3 pt-2">
+          <ToggleButton
+            pressed={isFavorite(vehicle.id)}
+            onClick={() => toggleFavorite(vehicle.id)}
+            icon={
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill={isFavorite(vehicle.id) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+              </svg>
+            }
+          >
+            {t('vehicle.favorite')}
+          </ToggleButton>
+          <ToggleButton
+            pressed={selectedIds.includes(vehicle.id)}
+            onClick={() => toggleCompare(vehicle.id)}
+            icon={
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={selectedIds.includes(vehicle.id) ? 'M5 13l4 4L19 7' : 'M12 5v14M5 12h14'} />
+              </svg>
+            }
+          >
+            {t('vehicle.compare')}
+          </ToggleButton>
+        </div>
       </div>
+
+      <CompareBar ids={selectedIds} />
 
       {/* Specs */}
       <div className="space-y-3">
@@ -140,7 +181,7 @@ export default function CarDetail() {
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${category.dot}`} />
                   <h3 className="text-sm font-body font-semibold text-charcoal/80 uppercase tracking-wide">
-                    {category.label}
+                    {t(`featureCategories.${category.key}`)}
                   </h3>
                   <span className="text-xs text-warmgray font-body">({items.length})</span>
                 </div>

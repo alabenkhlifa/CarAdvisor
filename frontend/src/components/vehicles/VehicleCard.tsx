@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import Badge from '../ui/Badge';
 import { CATEGORIES, categorizeFeature } from '../../lib/featureCategory';
 import { CHAT_ENABLED } from '../../config/features';
+import { formatMileage, formatPrice } from '../../lib/format';
+import { carName } from '../../lib/carName';
+import { fuelLabel, transmissionLabel } from '../../lib/labels';
 import type { Vehicle } from '@shared/types';
 
 interface VehicleCardProps {
@@ -16,11 +19,6 @@ interface VehicleCardProps {
   onAiSelectToggle?: (id: number) => void;
   onFavoriteToggle: (id: number) => void;
 }
-
-const currencyMap: Record<string, { currency: string; locale: string }> = {
-  tn: { currency: 'TND', locale: 'fr-TN' },
-  de: { currency: 'EUR', locale: 'de-DE' },
-};
 
 const gradients = [
   'from-terracotta/20 to-peach/30',
@@ -131,7 +129,7 @@ export default function VehicleCard({
   onAiSelectToggle,
   onFavoriteToggle,
 }: VehicleCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   // Tells the car page which list to go back to
   const origin = { from: useLocation().pathname };
@@ -141,25 +139,16 @@ export default function VehicleCard({
   const gradient = gradients[vehicle.id % gradients.length];
   const imageUrl = vehicle.imageUrl === failedImage ? null : vehicle.imageUrl;
 
-  const formattedPrice = useMemo(() => {
-    const config = currencyMap[marketCode] ?? {
-      currency: 'USD',
-      locale: 'en-US',
-    };
-    return new Intl.NumberFormat(config.locale, {
-      style: 'currency',
-      currency: config.currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(vehicle.price);
-  }, [vehicle.price, marketCode]);
+  const formattedPrice = formatPrice(vehicle.price, marketCode);
 
   const formattedMileage = vehicle.mileageKm
-    ? `${vehicle.mileageKm.toLocaleString()} ${t('vehicle.km')}`
+    ? formatMileage(vehicle.mileageKm, i18n?.language)
     : null;
 
   const brandName = vehicle.model?.brand?.name ?? '';
   const modelName = vehicle.model?.name ?? '';
+
+  const name = carName(vehicle);
 
   const featureKeys = vehicle.features
     ? Object.keys(vehicle.features).filter((k) => vehicle.features![k])
@@ -195,7 +184,7 @@ export default function VehicleCard({
         {imageUrl ? (
           <img
             src={imageUrl}
-            alt={`${brandName} ${modelName}`}
+            alt={name}
             className="absolute inset-0 w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
             loading="lazy"
             onError={() => setFailedImage(imageUrl)}
@@ -239,13 +228,13 @@ export default function VehicleCard({
             )}
             {isPopulaire && (
               <span
-                title="Voiture populaire — fiscalité réduite"
+                title={t('vehicle.populaireHint')}
                 className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide bg-gradient-to-r from-amber-500 to-yellow-600 text-white shadow-sm ring-1 ring-amber-300/60"
               >
                 <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 2l2.39 6.95h7.31l-5.9 4.29 2.25 6.95L12 15.9l-6.05 4.29 2.25-6.95-5.9-4.29h7.31z" />
                 </svg>
-                Populaire
+                {t('vehicle.populaire')}
               </span>
             )}
           </div>
@@ -255,8 +244,10 @@ export default function VehicleCard({
         <div className="absolute top-3 right-3 flex items-center gap-2">
           <button
             onClick={(e) => { e.stopPropagation(); onFavoriteToggle(vehicle.id); }}
-            className="w-8 h-8 rounded-lg flex items-center justify-center bg-surface/80 hover:bg-surface transition-colors"
+            // The pseudo-element widens the touch area to 44px
+            className="relative after:absolute after:-inset-1.5 w-8 h-8 rounded-lg flex items-center justify-center bg-surface/80 hover:bg-surface transition-colors"
             aria-label={t('vehicle.favorite')}
+            aria-pressed={isFavorite}
           >
             <svg
               className={`w-4 h-4 transition-colors ${
@@ -296,7 +287,7 @@ export default function VehicleCard({
         {/* Title */}
         <div>
           <h3 className="font-display text-lg text-charcoal leading-tight">
-            {brandName} {modelName}
+            {name}
           </h3>
           {vehicle.trimName && (
             <p className="text-sm text-warmgray font-body mt-0.5">
@@ -313,18 +304,18 @@ export default function VehicleCard({
           {vehicle.fuelType && (() => {
             const style = fuelStyles[vehicle.fuelType.toLowerCase()] ?? defaultFuel;
             return (
-              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium capitalize whitespace-nowrap ${style.bg} ${style.text}`}>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${style.bg} ${style.text}`}>
                 <span className="[&>svg]:w-3 [&>svg]:h-3">{style.icon}</span>
-                {vehicle.fuelType}
+                {fuelLabel(t, vehicle.fuelType)}
               </span>
             );
           })()}
           {vehicle.transmission && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-charcoal/5 px-2 py-0.5 text-[11px] font-medium text-charcoal/80 capitalize whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 rounded-full bg-charcoal/5 px-2 py-0.5 text-[11px] font-medium text-charcoal/80 whitespace-nowrap">
               <span className="[&>svg]:w-3 [&>svg]:h-3">
                 {vehicle.transmission.toLowerCase() === 'automatic' ? <AutomaticIcon /> : <ManualIcon />}
               </span>
-              {vehicle.transmission}
+              {transmissionLabel(t, vehicle.transmission)}
             </span>
           )}
           {vehicle.year && (
@@ -374,7 +365,7 @@ export default function VehicleCard({
         <div className="mt-auto flex items-center justify-between pt-3 border-t border-warmgray-border">
           {/* Compare checkbox */}
           <label
-            className="flex items-center gap-2 cursor-pointer text-sm font-body text-charcoal/70 hover:text-charcoal transition-colors"
+            className="relative after:absolute after:-inset-x-2 after:-inset-y-3 flex items-center gap-2 cursor-pointer text-sm font-body text-charcoal/70 hover:text-charcoal transition-colors"
             onClick={(e) => e.stopPropagation()}
           >
             <input

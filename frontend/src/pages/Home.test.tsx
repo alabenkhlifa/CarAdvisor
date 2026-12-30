@@ -12,6 +12,11 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t }),
 }));
 
+// Intl separates digit groups with no-break spaces
+const plain = (text: string | null) => (text ?? '').replace(/\s/g, ' ');
+const price = (text: string) => (_: string, element: Element | null) =>
+  element?.tagName === 'SPAN' && plain(element.textContent) === text;
+
 function openHome(market: string) {
   cleanup();
   localStorage.setItem('ca_market', market);
@@ -41,8 +46,8 @@ describe('Home budget', () => {
 
     openHome('de');
 
-    expect(screen.getByText('home.priceOrLess 5,000 €')).toBeTruthy();
-    expect(screen.getByText('home.priceOrMore 80,000 €')).toBeTruthy();
+    expect(screen.getByText(price('home.priceOrLess 5.000 €'))).toBeTruthy();
+    expect(screen.getByText(price('80.000+ €'))).toBeTruthy();
   });
 
   it('remembers the budget of each market', () => {
@@ -64,7 +69,7 @@ describe('Home budget', () => {
 
     openHome('de');
 
-    expect(screen.getByText('home.priceOrMore 80,000 €')).toBeTruthy();
+    expect(screen.getByText(price('80.000+ €'))).toBeTruthy();
   });
 
   it('keeps a saved budget within the slider range', () => {
@@ -72,8 +77,8 @@ describe('Home budget', () => {
 
     openHome('de');
 
-    expect(screen.getByText('home.priceOrLess 5,000 €')).toBeTruthy();
-    expect(screen.getByText('home.priceOrMore 80,000 €')).toBeTruthy();
+    expect(screen.getByText(price('home.priceOrLess 5.000 €'))).toBeTruthy();
+    expect(screen.getByText(price('80.000+ €'))).toBeTruthy();
   });
 });
 
@@ -142,12 +147,29 @@ describe('Home budget ends', () => {
   it('says that the ends have no limit, in words a screen reader repeats', () => {
     openHome('tn');
 
-    expect(screen.getByText('home.priceOrMore 200,000 TND')).toBeTruthy();
-    expect(slider('home.budgetMin').getAttribute('aria-valuetext')).toBe('home.priceOrLess 10,000 TND');
-    expect(slider('home.budgetMax').getAttribute('aria-valuetext')).toBe('home.priceOrMore 200,000 TND');
+    const spoken = (name: string) => plain(slider(name).getAttribute('aria-valuetext'));
+    expect(screen.getByText(price('200 000+ DT'))).toBeTruthy();
+    expect(spoken('home.budgetMin')).toBe('home.priceOrLess 10 000 DT');
+    expect(spoken('home.budgetMax')).toBe('200 000+ DT');
 
     fireEvent.change(slider('home.budgetMax'), { target: { value: '100000' } });
-    expect(slider('home.budgetMax').getAttribute('aria-valuetext')).toBe('100,000 TND');
-    expect(screen.getByText('100,000 TND')).toBeTruthy();
+    expect(spoken('home.budgetMax')).toBe('100 000 DT');
+    expect(screen.getByText(price('100 000 DT'))).toBeTruthy();
+  });
+});
+
+describe('Home filter buttons', () => {
+  it('tell which are chosen', () => {
+    localStorage.clear();
+    openHome('tn');
+    const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
+
+    for (const name of ['home.conditionUsed', 'bodyTypes.suv', 'fuelTypes.diesel', 'home.transmissionManual']) {
+      expect(pressed(name)).toBe('false');
+      fireEvent.click(screen.getByRole('button', { name }));
+      expect(pressed(name)).toBe('true');
+    }
+    expect(pressed('home.conditionBoth')).toBe('false');
+    expect(pressed('home.transmissionAny')).toBe('false');
   });
 });

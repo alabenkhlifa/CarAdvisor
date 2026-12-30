@@ -14,6 +14,9 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t, i18n: { changeLanguage: () => {} } }),
 }));
 
+const price = (text: string) => (_: string, element: Element | null) =>
+  element?.tagName === 'SPAN' && element.textContent?.replace(/\s/g, ' ') === text;
+
 function openApp(path: string) {
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -50,8 +53,8 @@ describe('Header market dropdown', () => {
 
     expect(marketButton().textContent).toContain('landing.germany');
     expect(localStorage.getItem('ca_market')).toBe('de');
-    expect(screen.getByText('home.priceOrLess 5,000 €')).toBeTruthy();
-    expect(screen.getByText('home.priceOrMore 80,000 €')).toBeTruthy();
+    expect(screen.getByText(price('home.priceOrLess 5.000 €'))).toBeTruthy();
+    expect(screen.getByText(price('80.000+ €'))).toBeTruthy();
     expect(screen.getByRole('button', { name: 'bodyTypes.suv' }).className).toContain('bg-peach');
   });
 
@@ -62,7 +65,7 @@ describe('Header market dropdown', () => {
     chooseGermany();
 
     expect(screen.queryByText('car page')).toBeNull();
-    expect(screen.getByText('home.priceOrMore 80,000 €')).toBeTruthy();
+    expect(screen.getByText(price('80.000+ €'))).toBeTruthy();
   });
 
   it('links to the favourites, from wider screens only', () => {

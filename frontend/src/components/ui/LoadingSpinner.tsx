@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 type Size = 'sm' | 'md' | 'lg';
 
 interface LoadingSpinnerProps {
@@ -15,6 +17,8 @@ export default function LoadingSpinner({
   size = 'md',
   className = '',
 }: LoadingSpinnerProps) {
+  const { t } = useTranslation();
+
   return (
     <div
       className={`
@@ -25,9 +29,9 @@ export default function LoadingSpinner({
         ${className}
       `}
       role="status"
-      aria-label="Loading"
+      aria-label={t('common.loading')}
     >
-      <span className="sr-only">Loading...</span>
+      <span className="sr-only">{t('common.loading')}</span>
     </div>
   );
 }

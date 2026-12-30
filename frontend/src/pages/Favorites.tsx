@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getVehiclesByIds } from '../services/vehicles.api';
 import { useFavorites } from '../store/useFavorites';
-import { useCompare } from '../hooks/useCompare';
+import { useCompare } from '../store/useCompare';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import { errorKey } from '../lib/errorKey';
 import VehicleGrid from '../components/vehicles/VehicleGrid';
@@ -47,7 +47,6 @@ export default function Favorites() {
 
   // Cars no longer listed are not returned, so they simply don't show
   const vehicles = loaded.filter((v) => favorites.includes(v.id));
-  const compareIds = selectedIds.filter((id) => favorites.includes(id));
 
   if (loading) {
     return (
@@ -86,12 +85,12 @@ export default function Favorites() {
       ) : (
         <VehicleGrid
           vehicles={vehicles}
-          compareIds={compareIds}
+          compareIds={selectedIds}
           onCompareToggle={toggleCompare}
         />
       )}
 
-      <CompareBar ids={compareIds} />
+      <CompareBar ids={selectedIds} />
     </div>
   );
 }

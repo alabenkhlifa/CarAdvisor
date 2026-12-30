@@ -139,6 +139,42 @@ describe('Recommendations filters', () => {
   });
 });
 
+describe('Recommendations page change', () => {
+  it('starts the new page at the top', async () => {
+    openApp('/recommendations');
+    await screen.findByText('Audi Q3');
+    window.scrollY = 900;
+
+    fireEvent.click(screen.getByRole('button', { name: 'recommendations.next' }));
+
+    await waitFor(() => expect(url()).toBe('/recommendations?page=2'));
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
+  });
+});
+
+describe('Recommendations filter chips', () => {
+  it('stay when nothing is found, and removing one returns to page 1', async () => {
+    localStorage.setItem('ca_preferences', JSON.stringify({ fuelType: 'electric' }));
+    vi.mocked(recommendVehicles).mockResolvedValue({ data: [], total: 0, page: 1, limit: 9, totalPages: 0 });
+    openApp('/recommendations?page=3&sort=price_asc');
+
+    fireEvent.click(await screen.findByRole('button', { name: /filters.remove/ }));
+
+    await waitFor(() => expect(url()).toBe('/recommendations?sort=price_asc'));
+    await waitFor(() => expect(lastRequest().fuelType).toBeUndefined());
+    expect(vi.mocked(getBrands).mock.calls.slice(-1)[0][1]?.fuelType).toBeUndefined();
+  });
+
+  it('names a model-less entry as such in the model list', async () => {
+    vi.mocked(getBrands).mockResolvedValue([{ id: 2, name: 'Audi' }] as never);
+    vi.mocked(getModels).mockResolvedValue([{ id: 7, name: 'audi' }] as never);
+
+    openApp('/recommendations?brand=2&model=7');
+
+    expect(await screen.findByRole('button', { name: 'recommendations.modelUnspecified' })).toBeTruthy();
+  });
+});
+
 describe('Recommendations place', () => {
   it('reads page, sort, brand and model from the address', async () => {
     openApp(results);

@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { clearCompare } from './useCompare';
 
 const STORAGE_KEY = 'ca_market';
 
@@ -28,6 +29,8 @@ export function useMarket() {
   const market = useSyncExternalStore(subscribe, readFromStorage);
 
   const setMarket = useCallback((value: string) => {
+    // The cars ticked for comparison belong to the previous market
+    if (value !== readFromStorage()) clearCompare();
     localStorage.setItem(STORAGE_KEY, value);
     notify();
   }, []);

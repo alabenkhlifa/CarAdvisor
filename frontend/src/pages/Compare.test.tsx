@@ -82,3 +82,14 @@ describe('Compare page', () => {
     await waitFor(() => expect(url()).toBe('/recommendations'));
   });
 });
+
+describe('Compare failure', () => {
+  it('is told in a translated message, not the raw error', async () => {
+    vi.mocked(compareVehicles).mockRejectedValue(new Error('Network Error'));
+
+    openApp('/compare?ids=1,2');
+
+    expect(await screen.findByText('errors.generic')).toBeTruthy();
+    expect(screen.queryByText('Network Error')).toBeNull();
+  });
+});

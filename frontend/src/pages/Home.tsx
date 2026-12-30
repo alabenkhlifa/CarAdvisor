@@ -8,12 +8,11 @@ import RangeSlider from '../components/ui/RangeSlider';
 import Button from '../components/ui/Button';
 import { offeredBodyTypes } from '../config/bodyTypes';
 import { budgetRanges } from '../config/budget';
+import { formatPrice } from '../lib/format';
 
 const fuelTypes = ['petrol', 'diesel', 'hybrid', 'electric'] as const;
 const conditions = ['new', 'used', 'both'] as const;
 const transmissions = ['manual', 'automatic', 'any'] as const;
-
-const currencies: Record<string, string> = { tn: 'TND', de: '\u20AC' };
 
 const marketFlags: Record<string, string> = {
   tn: '\u{1F1F9}\u{1F1F3}',
@@ -63,11 +62,9 @@ export default function Home() {
   ];
 
   // The ends of the slider are open: there is no limit beyond them
-  const formatPrice = (value: number) => {
-    const amount = value.toLocaleString('en');
-    const currency = currencies[market];
-    if (value >= config.max) return t('home.priceOrMore', { amount, currency });
-    const price = `${amount} ${currency}`;
+  const formatBudget = (value: number) => {
+    if (value >= config.max) return formatPrice(value, market, { orMore: true });
+    const price = formatPrice(value, market);
     return value <= config.min ? t('home.priceOrLess', { price }) : price;
   };
 
@@ -108,7 +105,7 @@ export default function Home() {
             step={config.step}
             value={budget}
             onChange={(value) => setBudgets((prev) => ({ ...prev, [market]: value }))}
-            formatLabel={formatPrice}
+            formatLabel={formatBudget}
             minLabel={t('home.budgetMin')}
             maxLabel={t('home.budgetMax')}
           />
@@ -124,6 +121,7 @@ export default function Home() {
               <button
                 key={c}
                 onClick={() => setCondition(c)}
+                aria-pressed={condition === c}
                 className={`
                   px-5 py-2 rounded-full text-sm font-medium font-body
                   transition-all duration-150 border
@@ -152,6 +150,7 @@ export default function Home() {
                 <button
                   key={bt}
                   onClick={() => toggleBodyType(bt)}
+                  aria-pressed={isSelected}
                   className={`
                     rounded-xl border-2 px-4 py-3
                     text-sm font-medium font-body text-center
@@ -180,6 +179,7 @@ export default function Home() {
               <button
                 key={ft}
                 onClick={() => setFuelType(fuelType === ft ? null : ft)}
+                aria-pressed={fuelType === ft}
                 className={`
                   px-5 py-2 rounded-full text-sm font-medium font-body
                   transition-all duration-150 border
@@ -211,6 +211,7 @@ export default function Home() {
                 <button
                   key={tr}
                   onClick={() => setTransmission(tr === 'any' ? null : tr)}
+                  aria-pressed={isActive}
                   className={`
                     px-5 py-2 rounded-full text-sm font-medium font-body
                     transition-all duration-150 border

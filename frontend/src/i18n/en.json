@@ -6,7 +6,7 @@
     "selectMarket": "Select your market",
     "tunisia": "Tunisia",
     "germany": "Germany",
-    "tunisiaDesc": "New & used cars in TND",
+    "tunisiaDesc": "New & used cars in DT",
     "germanyDesc": "Used cars in EUR",
     "poweredBy": "powered by AI"
   },
@@ -17,7 +17,6 @@
     "budgetMin": "Minimum price",
     "budgetMax": "Maximum price",
     "priceOrLess": "{{price}} or less",
-    "priceOrMore": "{{amount}}+ {{currency}}",
     "condition": "Condition",
     "conditionNew": "New",
     "conditionUsed": "Used",
@@ -44,7 +43,8 @@
     "petrol": "Petrol",
     "diesel": "Diesel",
     "hybrid": "Hybrid",
-    "electric": "Electric"
+    "electric": "Electric",
+    "lpg": "LPG"
   },
   "common": {
     "language": "Language",
@@ -95,19 +95,24 @@
     "allBrands": "All brands",
     "allModels": "All models",
     "prev": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "carCount_one": "{{formatted}} car",
+    "carCount_other": "{{formatted}} cars",
+    "modelUnspecified": "Model not specified"
   },
   "carDetail": {
     "viewListing": "View original listing",
     "backToResults": "Back to results",
     "specs": "Specifications",
     "features": "Features",
-    "similar": "Similar cars"
+    "similar": "Similar cars",
+    "notFound": "Car not found"
   },
   "compare": {
     "title": "Compare vehicles",
     "remove": "Remove",
-    "vs": "Specification"
+    "vs": "Specification",
+    "limit": "You can compare up to {{count}} cars. Remove one first."
   },
   "chat": {
     "title": "AI Assistant",
@@ -134,7 +139,9 @@
     "compare": "Compare",
     "favorite": "Favorite",
     "viewDetails": "View details",
-    "km": "km"
+    "km": "km",
+    "populaire": "Populaire",
+    "populaireHint": "\"Populaire\" car: reduced tax"
   },
   "legal": {
     "privacy": {
@@ -171,5 +178,34 @@
       "liabilityBody": "CarAdvisor is provided 'as is' without warranty. We are not a party to any transaction between you and a seller.",
       "lastUpdated": "Last updated: {{date}}"
     }
+  },
+  "filters": {
+    "minPrice": "From {{price}}",
+    "maxPrice": "Up to {{price}}",
+    "remove": "Remove filter: {{filter}}"
+  },
+  "units": {
+    "horsepower": "{{value}} HP",
+    "fiscalPower": "{{value}} CV"
+  },
+  "featureCategories": {
+    "safety": "Safety",
+    "lighting": "Lighting",
+    "assistance": "Driver Assistance",
+    "infotainment": "Infotainment",
+    "comfort": "Comfort",
+    "convenience": "Convenience",
+    "exterior": "Exterior & Style",
+    "performance": "Performance",
+    "other": "Other"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "text": "An unexpected error occurred. Please try reloading the page.",
+    "reload": "Reload page"
   }
 }

@@ -2,10 +2,13 @@ import { useState, useCallback, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useRecommendations } from '../hooks/useRecommendations';
-import { useCompare } from '../hooks/useCompare';
+import { useCompare } from '../store/useCompare';
 import { useMarket } from '../store/useMarket';
 import VehicleGrid from '../components/vehicles/VehicleGrid';
 import CompareBar from '../components/vehicles/CompareBar';
+import FilterChips from '../components/vehicles/FilterChips';
+import { formatNumber } from '../lib/format';
+import { hasNoModel } from '../lib/carName';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import Button from '../components/ui/Button';
@@ -32,7 +35,7 @@ function positiveInt(value: string | null): number | undefined {
 }
 
 export default function Recommendations() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // Kept in the address so that coming back from a car finds them again
   const [params, setParams] = useSearchParams();
   const sort = sortOptions.find((o) => o.value === params.get('sort'))?.value ?? '';
@@ -69,7 +72,10 @@ export default function Recommendations() {
     );
   };
 
-  const setPage = (next: number) => updateParams({ page: next > 1 ? next : undefined });
+  const setPage = (next: number) => {
+    updateParams({ page: next > 1 ? next : undefined });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
 
   const toggleAiSelect = useCallback((id: number) => {
     setAiSelectedIds((prev) =>
@@ -114,6 +120,8 @@ export default function Recommendations() {
     }).catch(() => {});
     return () => { cancelled = true; };
   }, [brandId, market, prefsKey]);
+
+  const brandName = brands.find((b) => b.id === brandId)?.name ?? '';
 
   const handleBrandChange = (value: string) => {
     updateParams({ brand: value, model: undefined, page: undefined });
@@ -161,11 +169,15 @@ export default function Recommendations() {
         <div className="flex items-center justify-between flex-wrap gap-3">
           <h1 className="font-display text-3xl text-charcoal">
             {t('recommendations.title')}
-            <span className="text-warmgray text-lg font-body font-normal ml-3">
-              {total} {total === 1 ? 'car' : 'cars'}
+            <span className="text-warmgray text-lg font-body font-normal ml-3 whitespace-nowrap">
+              {t('recommendations.carCount', {
+                count: total,
+                formatted: formatNumber(total, i18n?.language),
+              })}
             </span>
           </h1>
         </div>
+        {market && <FilterChips market={market} onRemove={() => updateParams({ page: undefined })} />}
       </div>
 
       {/* Sort + filter controls */}
@@ -192,7 +204,10 @@ export default function Recommendations() {
           disabled={!brandId || models.length === 0}
           options={[
             { value: '', label: t('recommendations.allModels') },
-            ...models.map((m) => ({ value: String(m.id), label: m.name })),
+            ...models.map((m) => ({
+              value: String(m.id),
+              label: hasNoModel(brandName, m.name) ? t('recommendations.modelUnspecified') : m.name,
+            })),
           ]}
           value={String(modelId ?? '')}
           onChange={handleModelChange}
@@ -239,7 +254,7 @@ export default function Recommendations() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 pt-6">
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-6">
               <button
                 onClick={() => setPage(Math.max(1, page - 1))}
                 disabled={page === 1}

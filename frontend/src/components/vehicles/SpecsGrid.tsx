@@ -1,33 +1,33 @@
 import { useTranslation } from 'react-i18next';
 import type { Vehicle } from '@shared/types';
+import { formatMileage } from '../../lib/format';
+import { fuelLabel, transmissionLabel } from '../../lib/labels';
 
 interface SpecsGridProps {
   vehicle: Vehicle;
 }
 
-function formatMileage(km: number | null): string {
-  if (km === null) return '--';
-  return `${km.toLocaleString()} km`;
-}
-
 export default function SpecsGrid({ vehicle }: SpecsGridProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const specs = [
     { label: t('vehicle.year'), value: vehicle.year ?? '--' },
-    { label: t('vehicle.mileage'), value: formatMileage(vehicle.mileageKm) },
-    { label: t('vehicle.fuel'), value: vehicle.fuelType },
-    { label: t('vehicle.transmission'), value: vehicle.transmission },
+    {
+      label: t('vehicle.mileage'),
+      value: vehicle.mileageKm === null ? '--' : formatMileage(vehicle.mileageKm, i18n?.language),
+    },
+    { label: t('vehicle.fuel'), value: fuelLabel(t, vehicle.fuelType) },
+    { label: t('vehicle.transmission'), value: transmissionLabel(t, vehicle.transmission) },
     { label: t('vehicle.engine'), value: vehicle.engineSize ?? '--' },
     {
       label: t('vehicle.horsepower'),
-      value: vehicle.horsepower ? `${vehicle.horsepower} HP` : '--',
+      value: vehicle.horsepower ? t('units.horsepower', { value: vehicle.horsepower }) : '--',
     },
     {
       label: t('vehicle.cvFiscal'),
-      value: vehicle.cvFiscal ? `${vehicle.cvFiscal} CV` : '--',
+      value: vehicle.cvFiscal ? t('units.fiscalPower', { value: vehicle.cvFiscal }) : '--',
     },
-    { label: t('vehicle.color'), value: vehicle.color ?? '--' },
+    { label: t('vehicle.color'), value: vehicle.color ?? '--', capitalize: true },
   ];
 
   return (
@@ -37,7 +37,7 @@ export default function SpecsGrid({ vehicle }: SpecsGridProps) {
           <p className="text-sm font-medium text-warmgray font-body">
             {spec.label}
           </p>
-          <p className="text-base font-semibold text-charcoal font-body capitalize">
+          <p className={`text-base font-semibold text-charcoal font-body ${spec.capitalize ? 'capitalize' : ''}`}>
             {spec.value}
           </p>
         </div>

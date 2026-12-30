@@ -6,7 +6,7 @@
     "selectMarket": "Wähle deinen Markt",
     "tunisia": "Tunesien",
     "germany": "Deutschland",
-    "tunisiaDesc": "Neu- und Gebrauchtwagen in TND",
+    "tunisiaDesc": "Neu- und Gebrauchtwagen in DT",
     "germanyDesc": "Gebrauchtwagen in EUR",
     "poweredBy": "mit KI"
   },
@@ -17,7 +17,6 @@
     "budgetMin": "Mindestpreis",
     "budgetMax": "Höchstpreis",
     "priceOrLess": "bis {{price}}",
-    "priceOrMore": "{{amount}}+ {{currency}}",
     "condition": "Zustand",
     "conditionNew": "Neu",
     "conditionUsed": "Gebraucht",
@@ -44,7 +43,8 @@
     "petrol": "Benzin",
     "diesel": "Diesel",
     "hybrid": "Hybrid",
-    "electric": "Elektro"
+    "electric": "Elektro",
+    "lpg": "Autogas"
   },
   "common": {
     "language": "Sprache",
@@ -95,19 +95,24 @@
     "allBrands": "Alle Marken",
     "allModels": "Alle Modelle",
     "prev": "Zurück",
-    "next": "Weiter"
+    "next": "Weiter",
+    "carCount_one": "{{formatted}} Auto",
+    "carCount_other": "{{formatted}} Autos",
+    "modelUnspecified": "Modell nicht angegeben"
   },
   "carDetail": {
     "viewListing": "Originalanzeige ansehen",
     "backToResults": "Zurück zu den Ergebnissen",
     "specs": "Technische Daten",
     "features": "Ausstattung",
-    "similar": "Ähnliche Autos"
+    "similar": "Ähnliche Autos",
+    "notFound": "Fahrzeug nicht gefunden"
   },
   "compare": {
     "title": "Fahrzeuge vergleichen",
     "remove": "Entfernen",
-    "vs": "Merkmal"
+    "vs": "Merkmal",
+    "limit": "Sie können bis zu {{count}} Autos vergleichen. Entfernen Sie zuerst eines."
   },
   "chat": {
     "title": "KI-Assistent",
@@ -134,7 +139,9 @@
     "compare": "Vergleichen",
     "favorite": "Favorit",
     "viewDetails": "Details ansehen",
-    "km": "km"
+    "km": "km",
+    "populaire": "Populaire",
+    "populaireHint": "Voiture populaire: ermäßigte Steuer"
   },
   "legal": {
     "privacy": {
@@ -171,5 +178,34 @@
       "liabilityBody": "CarAdvisor wird „wie besehen\" ohne Gewähr bereitgestellt. Wir sind nicht Partei von Transaktionen zwischen dir und einem Verkäufer.",
       "lastUpdated": "Letzte Aktualisierung: {{date}}"
     }
+  },
+  "filters": {
+    "minPrice": "Ab {{price}}",
+    "maxPrice": "Bis {{price}}",
+    "remove": "Filter entfernen: {{filter}}"
+  },
+  "units": {
+    "horsepower": "{{value}} PS",
+    "fiscalPower": "{{value}} CV"
+  },
+  "featureCategories": {
+    "safety": "Sicherheit",
+    "lighting": "Beleuchtung",
+    "assistance": "Fahrassistenz",
+    "infotainment": "Infotainment",
+    "comfort": "Komfort",
+    "convenience": "Alltagshilfen",
+    "exterior": "Außen und Design",
+    "performance": "Leistung",
+    "other": "Sonstiges"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "back": "Zurück zur Startseite"
+  },
+  "crash": {
+    "title": "Etwas ist schiefgelaufen",
+    "text": "Ein unerwarteter Fehler ist aufgetreten. Bitte laden Sie die Seite neu.",
+    "reload": "Seite neu laden"
   }
 }

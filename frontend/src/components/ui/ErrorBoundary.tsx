@@ -1,4 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
+import i18n from '../../i18n/config';
 
 interface Props {
   children: ReactNode;
@@ -28,16 +29,16 @@ class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-screen bg-cream flex items-center justify-center px-4">
           <div className="text-center max-w-md">
             <h1 className="font-display text-4xl text-charcoal mb-4">
-              Something went wrong
+              {i18n.t('crash.title')}
             </h1>
             <p className="font-body text-warmgray text-lg mb-8">
-              An unexpected error occurred. Please try reloading the page.
+              {i18n.t('crash.text')}
             </p>
             <button
               onClick={() => window.location.reload()}
               className="font-body bg-terracotta text-white px-6 py-3 rounded-lg hover:bg-terracotta/90 transition-colors"
             >
-              Reload page
+              {i18n.t('crash.reload')}
             </button>
           </div>
         </div>

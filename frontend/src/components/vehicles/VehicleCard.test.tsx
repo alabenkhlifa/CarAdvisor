@@ -38,3 +38,32 @@ describe('VehicleCard photo', () => {
     expect(screen.getByTestId('car-placeholder')).toBeTruthy();
   });
 });
+
+describe('VehicleCard', () => {
+  it('names a model-less car once and tells whether it is a favourite', () => {
+    const vehicle = {
+      id: 1,
+      condition: 'used',
+      price: 50000,
+      imageUrl: 'https://photo/a.jpg',
+      model: { name: 'wallyscar', brand: { name: 'Wallyscar' } },
+    } as unknown as Vehicle;
+    render(
+      <MemoryRouter>
+        <VehicleCard
+          vehicle={vehicle}
+          isCompareSelected={false}
+          isAiSelected={false}
+          isFavorite
+          onCompareToggle={() => {}}
+          onAiSelectToggle={() => {}}
+          onFavoriteToggle={() => {}}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading').textContent).toBe('Wallyscar');
+    expect(screen.getByRole('img', { name: 'Wallyscar' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'vehicle.favorite' }).getAttribute('aria-pressed')).toBe('true');
+  });
+});

@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { clearCompare } from './useCompare';
 
 const CA_PREFIX = 'ca_';
 
@@ -12,6 +13,7 @@ export function useClearAll() {
       }
     }
     keysToRemove.forEach((key) => localStorage.removeItem(key));
+    clearCompare();
     window.location.reload();
   }, []);
 
