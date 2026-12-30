@@ -25,6 +25,10 @@ export class ImportService {
     private readonly brandMatcher: BrandMatcherService,
   ) {}
 
+  async hasCars(): Promise<boolean> {
+    return this.vehicleRepo.exists();
+  }
+
   async importMarket(marketCode: string): Promise<ImportLog> {
     const market = await this.marketRepo.findOne({
       where: { code: marketCode },

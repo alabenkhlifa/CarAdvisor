@@ -1,6 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { execSync } from 'child_process';
+import { rename, writeFile } from 'fs/promises';
 import * as path from 'path';
 import { ImportService } from './import.service';
 
@@ -24,10 +24,18 @@ const CSV_FILES = [
 ];
 
 @Injectable()
-export class ImportCron {
+export class ImportCron implements OnApplicationBootstrap {
   private readonly logger = new Logger(ImportCron.name);
 
   constructor(private readonly importService: ImportService) {}
+
+  /** Fills a new server, which would otherwise stay empty until Sunday */
+  async onApplicationBootstrap() {
+    if (process.env.NODE_ENV !== 'production') return;
+    if (await this.importService.hasCars()) return;
+    // Not awaited, so that the site is up while the cars come in
+    void this.handleWeeklyImport();
+  }
 
   // Run every Sunday at 3:00 AM
   @Cron('0 3 * * 0')
@@ -55,15 +63,16 @@ export class ImportCron {
     for (const file of CSV_FILES) {
       const dest = path.join(dataDir, file.filename);
       try {
-        execSync(`wget -q -O "${dest}" "${file.url}"`, { timeout: 60000 });
+        const response = await fetch(file.url, { signal: AbortSignal.timeout(60_000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const content = Buffer.from(await response.arrayBuffer());
+        if (content.length === 0) throw new Error('empty file');
+        // Replaced only once complete: importing a cut-off file would hide cars
+        await writeFile(`${dest}.tmp`, content);
+        await rename(`${dest}.tmp`, dest);
         this.logger.log(`Downloaded ${file.filename}`);
-      } catch {
-        try {
-          execSync(`curl -sL -o "${dest}" "${file.url}"`, { timeout: 60000 });
-          this.logger.log(`Downloaded ${file.filename} (via curl)`);
-        } catch (err) {
-          this.logger.error(`Failed to download ${file.filename}: ${(err as Error).message}`);
-        }
+      } catch (err) {
+        this.logger.error(`Failed to download ${file.filename}: ${(err as Error).message}`);
       }
     }
   }

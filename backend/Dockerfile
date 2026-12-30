@@ -36,6 +36,9 @@ COPY --from=build --chown=node:node /app/backend/dist ./backend/dist
 COPY --from=build --chown=node:node /app/backend/node_modules ./backend/node_modules
 COPY --from=build --chown=node:node /app/backend/package.json ./backend/package.json
 
+# Holds the downloaded car lists; a volume mounted here takes over the owner
+RUN mkdir data && chown node:node data
+
 WORKDIR /app/backend
 USER node
 CMD ["node", "dist/main.js"]

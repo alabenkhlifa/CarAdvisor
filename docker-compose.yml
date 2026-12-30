@@ -37,13 +37,13 @@ services:
       - OVH_AI_ENDPOINTS_BASE_URL=${OVH_AI_ENDPOINTS_BASE_URL:-}
       - NODE_ENV=production
     volumes:
-      - ./data:/app/data:ro
+      - cardata:/app/data
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:3000/api/health']
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3000/api/health']
       interval: 30s
       timeout: 10s
       retries: 3
@@ -55,15 +55,22 @@ services:
           memory: 512M
 
   nginx:
-    image: nginx:alpine
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: production
     ports:
       - '80:80'
       - '443:443'
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+        # nginx looks up the api's address only when it starts
+        restart: true
     restart: unless-stopped
 
 volumes:
   pgdata:
+  cardata:

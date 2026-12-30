@@ -1,3 +1,4 @@
+import * as path from 'path';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { Brand } from '../entities/brand.entity';
@@ -10,6 +11,7 @@ import { ImportLog } from '../entities/import-log.entity';
 export function getDatabaseConfig(
   configService: ConfigService,
 ): TypeOrmModuleOptions {
+  const isProduction = configService.get<string>('NODE_ENV') === 'production';
   return {
     type: 'postgres',
     host: configService.get<string>('POSTGRES_HOST', 'localhost'),
@@ -19,7 +21,10 @@ export function getDatabaseConfig(
     database: configService.get<string>('POSTGRES_DB', 'caradvisor'),
     entities: [Brand, Model, Market, Vehicle, ChatSession, ImportLog],
     autoLoadEntities: true,
-    synchronize: configService.get<string>('NODE_ENV') !== 'production',
+    // Development follows the entities; production only changes through migrations
+    synchronize: !isProduction,
+    migrations: [path.join(__dirname, '..', 'migrations', '*.js')],
+    migrationsRun: isProduction,
     extra: {
       max: configService.get<number>('DB_POOL_MAX', 10),
       idleTimeoutMillis: 30000,

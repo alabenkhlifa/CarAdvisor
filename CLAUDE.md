@@ -62,6 +62,8 @@ cd frontend && npm test
 
 PostgreSQL 16 with TypeORM. Synchronize enabled in dev (auto-creates tables from entities).
 
+Production uses migrations (`backend/src/migrations`), run when the API starts. After changing an entity, generate one against an empty database that has the existing migrations (`npm run migration:run`, then `npm run migration:generate -- src/migrations/Name`). CI fails if one is missing. A new production server adds the markets and downloads and imports the cars by itself.
+
 ### Tables
 - **brands** — id, name (unique), logoUrl, country
 - **models** — id, brandId (FK), name, bodyType (enum), fuelTypes (simple-array). Unique on [brandId, name]

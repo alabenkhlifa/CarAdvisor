@@ -42,6 +42,17 @@ jobs:
         run: npm run build
         working-directory: backend
 
+      # Fails when an entity changed without a migration, which would break production
+      - name: Check migrations
+        run: npm run migration:run && npm run migration:check
+        working-directory: backend
+        env:
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: caradvisor_test
+
       - name: Test
         run: npm test --if-present
         working-directory: backend
